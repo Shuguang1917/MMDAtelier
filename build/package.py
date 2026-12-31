@@ -57,6 +57,10 @@ def common(root,source=False):
             put('tests/'+name,root/'tests'/name)
         put('构建说明.txt' if (ROOT/'构建说明.txt').is_file() else 'docs/构建说明.txt',root/'构建说明.txt')
         if (ROOT/'README.md').is_file():put('README.md',root/'README.md')
+        if (ROOT/'README.en.md').is_file():
+            put('README.en.md',root/'README.en.md')
+            for image in ('hero.png','camera.png','palette.png'):
+                put('docs/promo/'+image,root/'docs/promo'/image)
     else:
         for name in [*SDK,'MMDAtelier.exe']:put(name,root/name)
     if len(list((root/'ui/vendor/monet').rglob('*.js')))!=30:
