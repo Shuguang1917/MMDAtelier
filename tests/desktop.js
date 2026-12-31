@@ -54,6 +54,13 @@ try{
  await stable();
  await size(1370,845);
  
+
+ // A sleeve inherits a helper rotated by IK. A chained grant follows it.
+ const rig={iks:[{links:[{index:4}]},{links:[{index:7}]}],
+     grants:[[2,1,-1],[5,4,1],[6,5,.8],[8,7,1]]};
+ stage.actor.scheduleGrants.call(rig);
+ check(rig.preGrants.length===1&&rig.preGrants[0][0]===2,'ordinary shoulder grant');
+ check(rig.iks[0].grants.map(g=>g[0]).join(',')==='5,6'&&rig.iks[1].grants[0][0]===8,'post-IK sleeve grants');
  await click('audit');await alive(()=>$('.audit-table'),'audit');await click('adoptLock');await stable();
  await change('fit.simplify',true);await stable();
  check(S.p.fit.simplify,'reduction enabled');

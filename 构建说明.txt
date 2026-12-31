@@ -1,4 +1,4 @@
-﻿MMD 工坊 · 1.1.0 源码及离线构建
+﻿MMD 工坊 · 1.1.1 源码及离线构建
 
 环境
   64 位 Windows 10 / 11，.NET Framework 4.8 的 C# 编译器与 WebView2 Runtime。

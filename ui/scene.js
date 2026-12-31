@@ -163,12 +163,31 @@ class Actor{
             })
         }));
         if(this.iks.length)this.solver=new CCDIKSolver(mesh,this.iks);
+        this.scheduleGrants();
         this.morph=new Map();this.groups=new Map(data.morph.groups);this.touched=new Set();
         let k=0;
         for(const [nm,n] of data.morph.entries){if(!this.morph.has(nm))this.morph.set(nm,offsets.subarray(k,k+4*n));k+=4*n}
         this.textures=new Map();this.mapped=false;this.pending=0;this.progress=0;
         this.lite=data.quality==='lite';
         this.wire=!!data.wire;this.poseFrame=-1;
+    }
+    scheduleGrants(){
+        // Helper bones driven by IK (arm shells, sleeves) have no final rotation
+        // until their solver runs. Schedule inheritance once, including chains.
+        const ready=new Map();
+        this.preGrants=[];
+        this.iks.forEach((ik,k)=>{
+            ik.grants=[];
+            for(const {index} of ik.links)ready.set(index,k);
+        });
+        for(const g of this.grants){
+            const [dst,src]=g,k=ready.get(src);
+            if(k===undefined)this.preGrants.push(g);
+            else{
+                this.iks[k].grants.push(g);
+                ready.set(dst,Math.max(k,ready.get(dst)??-1));
+            }
+        }
     }
     async maps(refresh){
         const d=this.data,names=new Map(),byName=new Map();
@@ -280,12 +299,19 @@ class Actor{
         }
         if(m){
             for(const ch of m.tracks)pose(m.a,ch.start,ch.end,t,ch.bone);
-            for(const [i,src,amount] of this.grants){
+            for(const [i,src,amount] of this.preGrants){
                 this.bones[i].quaternion.multiply(tmpQ.identity().slerp(this.bones[src].quaternion,amount));
             }
         }
         this.object.updateMatrixWorld(true);
-        if(m&&this.solver)for(const ik of this.iks)if(scalar(m.ik.get(this.bones[ik.target].name),t,1))this.solver.updateOne(ik);
+        if(m&&this.solver)for(const ik of this.iks){
+            if(scalar(m.ik.get(this.bones[ik.target].name),t,1))this.solver.updateOne(ik);
+            for(const [i,src,amount] of ik.grants){
+                const b=this.bones[i];
+                b.quaternion.multiply(tmpQ.identity().slerp(this.bones[src].quaternion,amount));
+                b.updateMatrixWorld(true);
+            }
+        }
         if(!this.wire&&(this.touched.size||m?.morph?.length))this.expressions(m?.morph||[],t);
     }
     dispose(){

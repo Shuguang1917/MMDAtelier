@@ -22,7 +22,9 @@ Windows 本地 MMD 制作辅助工具，围绕换角色后的镜头适配设计�
 - 材质翻译与分组、贴图整理、轨道映射、节拍标记和工程体检
 - Monet 动态配色、高分屏显示、流畅及骨架预览
 
-基于 1.1.0。可通过环境变量 MMD_ATELIER_MODEL_DIR 指定本地参考模型库，默认使用用户目录下的 Documents\MMDAtelier\Models。另保留 Documents\MMDfit\参考模型 搜索目录。请勿提交自己的模型、动作、音乐或含本机路径的工程。
+**1.1.1** 修正了带 IK 辅助骨骼的袖口和上臂在预览中发生错位的问题。预览修正不改写 PMX 或 VMD 文件。
+
+可通过环境变量 MMD_ATELIER_MODEL_DIR 指定本地参考模型库，默认使用用户目录下的 Documents\MMDAtelier\Models。另保留 Documents\MMDfit\参考模型 搜索目录。请勿提交自己的模型、动作、音乐或含本机路径的工程。
 
 ## 测试与文档
 

@@ -6,7 +6,7 @@ import hashlib, shutil, zipfile, os, re, argparse, json
 from html.parser import HTMLParser
 
 ROOT=Path(__file__).resolve().parents[1]
-TAG="MMDAtelier-1.1.0"
+TAG="MMDAtelier-1.1.1"
 BIN=TAG+"-Win64"
 SRC=TAG+"-Source"
 SDK=['Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll']
@@ -55,7 +55,8 @@ def common(root,source=False):
             put('build/'+name,root/'build'/name)
         for name in ['regress.py','desktop.ps1','desktop.js','monet.js','no-gl.js']:
             put('tests/'+name,root/'tests'/name)
-        put('docs/构建说明.txt',root/'构建说明.txt')
+        put('构建说明.txt' if (ROOT/'构建说明.txt').is_file() else 'docs/构建说明.txt',root/'构建说明.txt')
+        if (ROOT/'README.md').is_file():put('README.md',root/'README.md')
     else:
         for name in [*SDK,'MMDAtelier.exe']:put(name,root/name)
     if len(list((root/'ui/vendor/monet').rglob('*.js')))!=30:
