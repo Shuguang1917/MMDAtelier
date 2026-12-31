@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://preview.example; img-src 'self' https://preview.example data: blob:; media-src https://preview.example; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MMD 工坊</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="themes.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="shell">
+<header id="bar"></header>
+<nav id="rail" aria-label="工具"></nav>
+<main id="main"><div class="startup"><img src="mark.svg" width="64" alt=""><h2>MMD 工坊</h2><div class="progress"></div></div></main>
+</div>
+<dialog id="modal"></dialog>
+<div id="task" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="drag" hidden><div><i class="mi">file_upload</i><h2>松开以加入项目</h2><p>PMX 模型 · VMD 动作与镜头 · WAV 音频 · MMDA 项目</p></div></div>
+<div id="working" hidden></div>
+</body>
+</html>

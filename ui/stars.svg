@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 460" preserveAspectRatio="xMidYMid slice">
+<defs><path id="x" d="M0 -15 Q2 -2 13 0 Q2 2 0 15 Q-2 2 -13 0 Q-2 -2 0 -15"/></defs>
+<g fill="#fff" opacity=".94">
+<use href="#x" transform="translate(157 157) scale(.9)"/><use href="#x" transform="translate(708 288) scale(.83)"/>
+<circle cx="196" cy="335" r="4.2"/><circle cx="695" cy="110" r="3.1"/><circle cx="596" cy="395" r="2.1"/>
+</g>
+<g fill="#a89be5" opacity=".72"><use href="#x" transform="translate(178 144) scale(.5)"/><use href="#x" transform="translate(667 138) scale(.92)"/><use href="#x" transform="translate(228 301) scale(.55)"/></g>
+<g fill="#9681eb" opacity=".43"><circle cx="140" cy="283" r="3.2"/><circle cx="614" cy="80" r="4.7"/><circle cx="688" cy="302" r="3.2"/></g>
+</svg>

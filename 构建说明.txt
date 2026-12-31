@@ -1,0 +1,61 @@
+﻿MMD 工坊 · 1.1.0 源码及离线构建
+
+环境
+  64 位 Windows 10 / 11，.NET Framework 4.8 的 C# 编译器与 WebView2 Runtime。
+  在已解压的源码目录中运行 Windows PowerShell。无需 npm、pip 或外部 Python。
+  请确保当前 PowerShell 允许执行你信任的本地脚本。无需管理员身份。
+
+编译桌面版
+  .\build\compile.ps1 -Release
+  .\MMDAtelier.exe
+
+测试处理程序
+  .\build\runtime314\python.exe -B -I -X utf8 .\tests\regress.py
+
+测试桌面交互
+  .\build\compile.ps1
+  .\tests\desktop.ps1
+
+  .\tests\desktop.ps1 -Test 'monet.js'
+
+  上述完整三维测试需要 WebGL 2 和交互式 Windows 桌面。该命令创建独立的 build\qa-随机编号 目录。
+  测试版只处理原创示例，将日志、窗口截图和导出写进测试目录。AtelierQA.exe 仅用于本地测试。
+  正式版不包含测试脚本加载、调试或截图接口，发布 ZIP 也不含测试主程序。
+
+无 WebGL 回退测试
+  在一个新开的 PowerShell 窗口单独运行这两行，完成后关闭该窗口。
+  $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--disable-gpu --disable-webgl --disable-webgl2'
+  .\tests\desktop.ps1 -Test 'no-gl.js'
+  这项测试只为当前测试进程及其子进程禁用加速，核对骨架对比、镜头导出与材质表。
+
+单独预览本机示例
+  .\MMDAtelier.exe --example-light "D:\示例\镜头预览.mmda"
+  将引号内路径替换为现有的工坊项目。这是可选的示例启动参数。
+  从模型自动取色，以浅色、鲜明风格启动，示例工作区位于 %LOCALAPPDATA%\MMDAtelier\LightExample。
+  直接打开工坊主程序时继续使用原来的工作区。
+
+打包
+  .\build\compile.ps1 -Release
+  .\build\runtime314\python.exe -B -I -X utf8 .\build\package.py
+
+  默认在 build\release 的独立新目录下输出程序目录、源码目录、两个 ZIP、内容清单和校验文件。
+  只需程序包时可给 package.py 加 --no-source。请勿分发整个开发目录。
+
+目录
+  app      C# WinForms / WebView2 宿主、原生文件对话框、DPI 清单与图标
+  ui       离线 ES 模块界面、主题、三维预览、图标字体
+  core     本地工作进程与 PMX、VMD、构图、材质、音频、报告处理
+  sample   原创 Lumi 演示素材
+  docs     使用说明、截图和测试说明
+  build    离线编译依赖、固定版本运行环境、示例生成脚本和发布脚本
+  tests    本地回归测试和桌面交互测试
+  licences 第三方组件许可及来源
+
+备注
+  ui\vendor\monet 已包含本地 Material Color Utilities 0.4.0 的所需模块，无需再次下载。
+  build\extract_monet.py 用于从校验过的 npm 压缩包重建这些模块，具体版本、网址与摘要见文件内。
+  build\runtime314 及 build 中三个 WebView2 DLL 已备好。运行时的第三方声明随文件保留。
+  build\runtime.py 仅在确实需要重新获取 Python、NumPy、Pillow 时使用，需联网并核对固定摘要。
+  如需重新生成示例，可在源码根目录运行
+  .\build\runtime314\python.exe -B -I -X utf8 .\build\demo.py
+  这会覆盖 sample 中的演示文件。开发机使用的其他模型、工程和 WAV 未随源码打包。

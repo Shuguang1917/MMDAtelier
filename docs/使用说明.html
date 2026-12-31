@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MMD 工坊 · 使用说明</title>
+<link rel="icon" href="ui/mark.svg">
+<style>
+:root{color-scheme:light dark;--bg:#f5f4fc;--card:#fff;--text:#242238;--sub:#65627d;--brand:#5536bf;--tint:#ebe5ff;--line:#e5e2f3;--ok:#075c50;--mint:#d9f8ed;--warm:#fff0df;--amber:#8a4104}
+@media(prefers-color-scheme:dark){:root{--bg:#17161e;--card:#23222d;--text:#f6f2ff;--sub:#c5bfd8;--brand:#c9b8ff;--tint:#3b2e63;--line:#3e3a50;--mint:#183f3c;--ok:#91e4d3;--warm:#482f1e;--amber:#ffd6ac}}
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.84 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+.layout{max-width:1270px;margin:auto;padding:24px;display:grid;grid-template-columns:225px minmax(0,1fr);gap:22px}
+aside{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:12px 0 8px}
+.logo{font-size:21px;display:flex;gap:12px;align-items:center;font-weight:700;color:var(--text);padding-left:10px;text-decoration:none}
+.logo img{height:40px}small,.sub,figcaption{color:var(--sub);font-size:14px}
+aside small{display:block;padding:10px 15px 18px}nav{display:grid;gap:3px}
+nav a{border-radius:34px;text-decoration:none;padding:9px 16px;font-size:15px;font-weight:600;color:var(--text)}
+nav a span{font-size:12px;color:var(--brand);font-variant-numeric:tabular-nums;padding-right:11px;letter-spacing:.05em}
+nav a:focus,nav a:hover,nav a:first-child{background:var(--tint);color:var(--brand)}a{color:var(--brand);text-underline-offset:4px}a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+header,section,footer{border-radius:30px;background:var(--card);padding:clamp(22px,4vw,52px);margin-bottom:18px}
+section>:first-child{margin-top:0}section>:last-child{margin-bottom:0}
+header{background:var(--tint);padding-bottom:24px}header p{font-size:17px;max-width:45em}h1,h2,h3,p{margin:0 0 .8em}h1,h2,h3{line-height:1.35;letter-spacing:-.02em}h1{font-size:clamp(28px,3.6vw,46px);margin-top:16px;margin-bottom:14px}h2{font-size:clamp(23px,2.5vw,31px)}h3{margin-top:28px;font-size:20px}h2 b{display:block;color:var(--brand);font-size:14px;letter-spacing:.06em;margin-bottom:12px}h2,h3{break-after:avoid}
+.tag{display:inline-block;padding:5px 14px;border-radius:40px;color:var(--brand);background:var(--card);font-size:13px;font-weight:700;letter-spacing:.05em}
+figure{margin:26px 0 16px;break-inside:avoid}figure img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--line)}figcaption{text-align:center;margin-top:8px}header figure{margin-bottom:0}
+ul,ol{padding-left:1.45em;margin:0 0 16px}li+li{margin-top:11px}li::marker{color:var(--brand);font-weight:700}
+.tip,.warn{padding:18px 22px;border-radius:18px;background:var(--mint);color:var(--ok);margin:18px 0}.warn{background:var(--warm);color:var(--amber)}
+kbd,code{font: .93em/1.7 Consolas,"Microsoft YaHei UI",monospace;color:var(--brand);border-radius:6px;background:var(--tint);padding:2px 5px}kbd{font-weight:700;white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:12px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--bg);font-weight:600}td:first-child{width:26%;font-weight:600}
+details{border-bottom:1px solid var(--line);padding:11px 0}summary{cursor:pointer;font-weight:600;color:var(--brand)}details p{margin:12px 0 6px}
+section:target h2{color:var(--brand)}footer{padding:22px 30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.layout{display:block;padding:12px}aside{position:static;overflow:visible;max-height:none}nav{display:flex;flex-wrap:wrap;gap:5px}nav a{font-size:13px;background:var(--card);padding:5px 12px}nav a span{display:none}aside small{padding-bottom:10px}header,section,footer{border-radius:22px;padding:20px}td,th{padding:9px 5px}table{font-size:14px}}
+@media print{@page{margin:16mm}body{font-size:10.5pt;background:white;color:#18172a}.layout{display:block;padding:0}aside,footer{display:none}section,header{break-before:page;border:0;margin:0;padding:0;background:transparent}header{break-before:auto}figure img{max-height:79mm;width:auto;max-width:100%;margin:auto}h1{font-size:25pt}h2{font-size:18pt}h3{font-size:14pt}td,th{padding:6px}tr{break-inside:avoid}details>p{display:block!important}a{text-decoration:none}}
+</style>
+</head>
+<body id="top">
+<div class="layout">
+<aside>
+<a class="logo" href="#top"><img src="ui/mark.svg" alt="">MMD 工坊</a>
+<small>使用说明　1.1.0 · Win64</small>
+<nav aria-label="目录">
+<a href="#start"><span>01</span>第一次换角色</a>
+<a href="#fit"><span>02</span>镜头构图</a>
+<a href="#audit"><span>03</span>巡检与精简</a>
+<a href="#motion"><span>04</span>动作与避碰</a>
+<a href="#time"><span>05</span>时间轴</a>
+<a href="#material"><span>06</span>材质翻译与分组</a>
+<a href="#texture"><span>07</span>贴图整理</a>
+<a href="#map"><span>08</span>轨道与表情</a>
+<a href="#beat"><span>09</span>节拍与口型</a>
+<a href="#check"><span>10</span>工程体检</a>
+<a href="#project"><span>11</span>项目与快捷键</a>
+<a href="#monet"><span>12</span>Monet 动态主题</a>
+<a href="#perf"><span>13</span>预览性能</a>
+<a href="#faq"><span>14</span>常见问题</a>
+</nav>
+</aside>
+<main>
+<header>
+<span class="tag">MMD ATELIER　/　桌面工作台</span>
+<h1>换了角色，保留原来的构图。</h1>
+<p>先用示例拖动时间轴，看看身高不同的角色如何适配同一段特写。准备好自己的 PMX 和 VMD 后，按 <kbd>Ctrl + I</kbd> 导入素材。</p>
+<figure><a href="images/镜头适配.png"><img src="images/镜头适配.png" alt="Lumi 示例工程的镜头适配页"></a><figcaption>示例自带两种身高、一个动作和四段镜头。点插图可看原始尺寸。</figcaption></figure>
+</header>
+<section id="start">
+<h2><b>01　快速上手</b>第一次换角色</h2>
+<ol>
+<li>将整个 ZIP 解压到可读取的本地文件夹。双击 <strong>MMDAtelier.exe</strong>。首次进入 Lumi 示例，点「对比」，在画面里左右拖动，或直接跳到第 92 帧看特写。</li>
+<li>点「导入素材」，同时选择<strong>目标模型 PMX、动作 VMD、镜头 VMD</strong>。也可以逐一拖到对应素材卡。导入自己的文件会退出示例。单独将原角色的 PMX 放到「参考模型」。多选 PMX 会把它们当成多个目标。</li>
+<li>确认动作与镜头来自同一版本，时间起点一致。到「取景辅助」选择和 MMD 输出相同的画幅。保留「仅镜头」和「智能构图 · 原关键帧」，用空格播放，点「构图巡检」检查特写。</li>
+<li>点右下角「导出镜头 VMD」。在 MMD 的副本工程里，选中目标模型，载入<strong>原动作</strong>。再切换到「相机・照明・附件」，载入新生成的 <code>镜头.vmd</code>。若选「联动导出」，配套载入这次生成的 <code>动作.vmd</code>。</li>
+</ol>
+<div class="tip">输出默认保存在「文档」下的 <strong>MMD 工坊导出</strong>。点顶部时钟图标回到最近导出目录。材质重命名默认在原 PMX 旁另存副本。</div>
+<h3>找不到原角色怎么办</h3>
+<p>点「参考模型」旁带放大镜的图标，选择「匹配本机」。工具读取动作 VMD 文件头的模型名，按 PMX 原名、前缀、别名查找候选。可指定本地模型库。开启「导入动作后自动识别」后，只在未指定参考、同名或高置信前缀有唯一首选时填入。文件头可能被截短或保留旧名称，请核对版本和实际体型。</p>
+<p>可导入本地 PMX、ZIP，或手动粘贴作者提供且允许使用的 HTTPS 下载直链。上限 512 MB，ZIP 中最多 100 个 PMX，提取的模型合计也不超过 512 MB。只把 PMX 存入本机参考库供骨骼测量。需要密码、登录或确认条款的页面，请在浏览器按作者要求操作后导入本地文件。</p>
+<p>没有原模型时填「原角色头骨高度」。默认 15.5 指静止姿势下「頭」骨的 Y 坐标，单位为 MMD 坐标。只能按目标体型等比估算。未加动作时按站姿估算。巡检与屏幕补偿需要原角色 PMX。</p>
+</section>
+<section id="fit">
+<h2><b>02　镜头适配</b>先看原构图，再调景别</h2>
+<table>
+<thead><tr><th>构图方式</th><th>适合的工作</th></tr></thead>
+<tbody>
+<tr><td>智能构图 · 原关键帧</td><td>优先尝试。保留原镜头记录的时间与插值曲线，根据两套骨架和动作位移修正距离与中心。适合后续在 MMD 手调。</td></tr>
+<tr><td>智能构图 · 逐帧采样</td><td>从第一条镜头记录按 30 fps 采样至镜头或骨骼动作较晚的末帧。适合慢推、长跟拍和大幅转身。可增加补偿平滑半径、开启智能精简。</td></tr>
+<tr><td>等比缩放</td><td>按「頭」骨高度比统一缩放镜头中心和距离，适合体型接近或希望保留原舞台运动关系时做基线比较。</td></tr>
+</tbody></table>
+<figure><a href="images/分屏对比.png"><img src="images/分屏对比.png" alt="深色主题下的原镜头与适配后分屏比较"></a><figcaption>同一目标角色、同一帧。左侧用原镜头，右侧用适配后的镜头。</figcaption></figure>
+<p>有参考模型时，「原角色」会额外载入一套模型。画面左侧是参考角色配原动作与原镜头，右侧是目标角色配当前适配结果。切换回「适配后」可释放额外模型。参考库若只有骨架用 PMX 而没有贴图，可先对照轮廓。</p>
+<figure><a href="images/参考角色.png"><img src="images/参考角色.png" alt="同时载入原角色和目标角色的同帧对照"></a><figcaption>两套 Lumi 的实际身高不同。适配后眼部落点基本重合。</figcaption></figure>
+<h3>让近景跟住眼睛</h3>
+<p>「自然」适合通用场景。「留白」把镜头距离乘以 1.13。「特写」启用逐帧和眼部重心。自动模式按景别与中心距离综合眼、肩、髋部。距离倍率大于 1 通常拉远，正的全局 Y 偏移把镜头中心抬高。高级页可精确输入 XYZ、视角增量和滚转。局部比例补偿控制体型差异的影响。</p>
+<p>取景辅助提供三分线、安全框、中心十字和五种画幅。放大预览可按 <kbd>Esc</kbd> 退出。自由查看时拖动旋转、滚轮缩放、Shift 加滚轮升降，双击复位。辅助线、预览背景、画幅和自由观察的机位均不会改动 MMD 本身的设置。</p>
+<h3>只改一个分镜</h3>
+<p>点标题旁的「若干段分镜」或画面右上角的调节图标。按画面宽高百分比输入主体移动量，正值向右或向上。分镜距离、视角、滚转可单独调节。分镜调整在全局适配之后叠加，独立于全局区间。切点按相邻帧突变估计，注意核对快速摇镜。</p>
+<p>高级页的「限定镜头区间」只对范围内的记录应用全局修正。渐变帧数设为 0 时直接生效。没有关键帧的区间请用逐帧模式。区间外邻近画面仍可能受曲线插值影响。</p>
+<div class="tip">点参数栏书签保存常用设置，最多 50 份。个人预设保留当前项目的素材路径、参考高度、区间和分镜微调。重置按钮会清空本项目的分镜调整，可按 Ctrl + Z 撤销。</div>
+</section>
+<section id="audit">
+<h2><b>03　构图巡检</b>定位需要复看的镜头</h2>
+<p>载入原角色 PMX 后点「构图巡检」。以原角色配原镜头的投影为基准，比较目标角色在适配前后的锚点位置。自动重心使用双眼中点，也可以指定肩部、髋部。缺少双侧骨骼时会回退到可用的上级骨骼或头骨。</p>
+<figure><a href="images/构图巡检.png"><img src="images/构图巡检.png" alt="按分镜统计出画帧数、平均偏差、峰值偏差并跳转复查"></a><figcaption>点最右侧帧号跳转。巡检可另存分镜与逐帧定位 CSV。</figcaption></figure>
+<p>只检查参考锚点在画内的有效透视帧。平均偏差是双方可投影时的屏幕距离除以画高。出现出画或峰值超过画高 8% 的片段会列为建议复查。故意裁脸、留白或藏到画外的设计，请以实际创作意图为准。</p>
+<p>曲线左端为首帧，右端为末帧。悬停读取原镜头与适配后的逐帧偏差，红色短线标出适配后出画的帧。点击曲线直接跳转。也可按 Tab 聚焦曲线后用左右方向键选帧，按 Enter 跳转。点「聚焦适配后」可放大微小起伏。</p>
+<h3>提高贴合度</h3>
+<p>「试用逐帧补偿」会切换到逐帧模式，把屏幕位置补偿强度设为 75%，单帧上限设为画高 10%。靠近画面边缘时自动减弱。补偿强度过大时可能出现抖动，可降低强度、降低上限或调整平滑半径，再巡检一次。用撤销可以回到上一版。</p>
+<h3>保留可编辑性</h3>
+<p>在「高级」中选逐帧采样，向下滚动打开「智能精简关键帧」。先试 0.5% 容差。工具保留所有原始时间点和投影模式变化的边界，仅在需要时补点。新帧点分割的区间使用线性插值。容差越小，通常保留的关键帧越多。</p>
+<figure><a href="images/智能精简.png"><img src="images/智能精简.png" alt="高级模式下精简逐帧镜头的开关与容差"></a><figcaption>精简后按 30 fps 回读，检查锚点投影、中心、距离、视角和旋转的近似误差。</figcaption></figure>
+<div class="warn">精简容差用于比较精简镜头与逐帧镜头。巡检偏差用于比较目标与参考角色。两组数值用途不同。巡检不计算遮挡、IK 解算、衣发、物理和特效，锚点在画内也可能有身体裁切。</div>
+</section>
+<section id="motion">
+<h2><b>04　动作与避碰</b>调整步幅，复查贴脸和抱臂</h2>
+<p>只需要调整构图时保留「仅镜头」。角色身高变化明显、脚步或跳跃对不上时，选择「联动导出」或「仅动作」。角色动作需要含骨骼记录的 VMD。</p>
+<table><thead><tr><th>参数</th><th>调整建议</th></tr></thead><tbody>
+<tr><td>水平 / 垂直倍率</td><td>控制中心、全亲、腰、足 IK 等常用位移。水平参考身高比，垂直参考腿长与整体比例。先用 1.00 倍，再观察脚底接触和舞台标记。</td></tr>
+<tr><td>根骨高度偏移</td><td>按「センター」「全ての親」「グルーブ」顺序取可用的第一条轨道。正数抬高。脚底滑动、悬空时要回到 MMD 检查 IK。</td></tr>
+<tr><td>肩宽余量</td><td>0.05 表示增加估计肩宽的 5%。手指靠近脸颊、抱臂或抓取道具时，先减小余量，必要时关闭手臂避碰。</td></tr>
+<tr><td>角度与迭代</td><td>默认最大 22°、12 次迭代。加强局部修正会处理剩余接触并向前后两帧平滑。受修正的上臂会转换成逐帧记录。</td></tr>
+</tbody></table>
+<p>检查报告按标准日文骨链估算肘到腕线段与头、躯干球体的碰撞。小于或等于肩宽 0.5% 的重叠不计入统计。缺骨时按提示跳过相应检查。逐帧与避碰的末帧上限为 60,000。</p>
+<div class="warn">碰撞计数为零仍有穿模可能。这里未做全模型网格求交、布料或刚体模拟。需要在 MMD 里看一遍衣袖、长发、裙摆、贴脸、脚底、道具和双人接触。多人共用镜头建议先选择主角适配。</div>
+</section>
+<section id="time">
+<h2><b>05　时间轴</b>整理片段与切镜</h2>
+<figure><a href="images/时间轴.png"><img src="images/时间轴.png" alt="时间轴中的分镜区间、同步剪辑和速度参数"></a></figure>
+<ol>
+<li>在顶部选择要处理的源 VMD。查看骨骼、表情、相机、灯光、阴影、显示与 IK。镜头可以按分镜选取区间和导出 CSV。</li>
+<li>输入首尾帧，两个端点均包含。使用「从第 0 帧开始」将区间起点移到 0。可叠加速度、偏移和水平镜像。例如取第 60–359 帧，在 30 fps 下是 10 秒。</li>
+<li>只勾选希望保留在当前副本中的轨道。打开「动作与镜头联动」可同步处理另一份文件，另一份保留全部轨道。变速把多条记录挤到同帧时，先看冲突统计，再选择保留策略。</li>
+<li>导入 WAV 后可开启「同步裁剪 WAV」。需保持 1 倍速、偏移 0，并启用从第 0 帧开始。音频跟选中时间区间另存，源文件保持不变。</li>
+</ol>
+<p>时间轴只保留原有帧点，未在裁切边界新建姿势。第一条有效记录不一定在第 0 帧。切在关键帧之间时可能改变起始姿态。镜像依赖含「左」「右」的日文命名，需要复查非标准骨架、物理和左右配件。</p>
+</section>
+<section id="material">
+<h2><b>06　材质分组</b>在模型上找材质，批量改名</h2>
+<figure><a href="images/材质分组.png"><img src="images/材质分组.png" alt="材质表、材质分组筛选和右侧三维拾取预览"></a></figure>
+<p>本地词典按原材质名、英文名、贴图名推断简体中文名称与分组。先检查「待确认」、不明确的缩写和依靠贴图判断的项目。颜色或缩略图可用于交叉核对。</p>
+<ul>
+<li>拖动右侧模型旋转，滚轮缩放。点击模型表面定位材质，点眼睛图标单独看这一项。透明叠层可能先选中外面的材质。</li>
+<li>双击行或点铅笔编辑名称和组别。勾选、Ctrl 或 Shift 多选后可批量改组、替换名称中的文字、添加前缀。全选只针对当前筛选结果，<strong>导出包含所有材质</strong>。</li>
+<li>编辑时勾选「同时记入个人词典」以便下次复用。书本图标可导入工坊导出的 UTF-8 CSV，至少保留「原名称」「分组」「编辑名称」三列。匹配依据是原名，重名材质用各自的手动修改区分。</li>
+<li>默认将分组写进材质名，如「【眼部】眼白」。关闭后仍可在表格中看分组。重名自动加序号，PMX 内材质索引与绘制顺序保持原样。依赖原名称的 MME 配置或脚本需要核对。</li>
+</ul>
+<div class="tip">仅重命名会在原模型旁新建 <code>原名_材质中文.pmx</code> 与 CSV，已有同名文件会另加编号。副本沿用原贴图，请勿单独搬走。勾选「一起复制贴图」可另存独立目录。示例模型始终在导出目录生成副本。</div>
+</section>
+<section id="texture">
+<h2><b>07　贴图整理</b>迁移模型，检查缺图</h2>
+<figure><a href="images/贴图整理.png"><img src="images/贴图整理.png" alt="贴图状态、目录匹配与复制设置"></a></figure>
+<ol>
+<li>扫描目标 PMX 中的贴图引用。优先查看引用中且找不到的文件。程序默认只读取模型所在目录及其子目录内的图片。</li>
+<li>用查找目录定位移走的贴图，例如 PMX 上级的共享素材库。仅找到一张同名图片时才自动匹配。多个同名候选时，缩小目录后再查。请人工确认同名文件内容。</li>
+<li>默认按 SHA-256 检查重复。内容与扩展名一致时可合并复制。跳过未使用贴图可减小体积，贴图索引和材质顺序保持不变。</li>
+<li>「原尺寸」保留文件。选择最长边后，仅缩小超出限制且支持转换的普通图片，另存 PNG。特殊格式按原样复制。输出后回读 PMX 并检查实际引用。</li>
+</ol>
+<p>缺少必需贴图或模型索引异常时会阻止生成不完整副本，可以先导出清单排查。整理仅覆盖 PMX 引用，外部 MME、场景、额外说明与授权文件需另行保留。整理副本仅供在原许可允许的范围内使用。</p>
+</section>
+<section id="map">
+<h2><b>08　轨道映射</b>修正骨骼与表情名称</h2>
+<figure><a href="images/轨道映射.png"><img src="images/轨道映射.png" alt="名称映射、过滤与表情工具"></a></figure>
+<p>加载目标 PMX 和动作 VMD 后，先筛出未对应项。可以按模型名和英文名尝试建议，再逐项选择映射、排除或调整表情倍率。未操作的轨道默认保留。多条轨道写入同一目标名称时会提示冲突。VMD 轨道名使用 CP932，最多 15 字节，中文字符和长名称可能无法写入。</p>
+<h3>给现有动作添加眨眼或口型</h3>
+<ol>
+<li>在「轨道映射」的眨眼工具中选实际表情名。设置起止帧、间隔、闭眼时长、停留、睁眼和幅度。相同随机种子方便重现。导出独立表情 VMD。</li>
+<li>点「合入表情」，选择补充 VMD 或最近生成的结果。可以指定时间偏移、倍率和冲突处理方式。</li>
+<li>检查同名表情统计。想完全替换原有眨眼时，选整轨替换。只想在同帧冲突时择一时，保留所需的主动作或补充记录。确认后另存动作副本。</li>
+</ol>
+<p>「合入表情」只取补充文件中的表情帧。外部 VMD 的身体动作不会混进主动作。映射解决名称对应问题，无法自动补出模型中缺少的骨骼。</p>
+</section>
+<section id="beat">
+<h2><b>09　节拍标记</b>把 WAV 对到 MMD 帧号</h2>
+<figure><a href="images/节拍标记.png"><img src="images/节拍标记.png" alt="无音频时的手动节拍网格与帧号换算"></a></figure>
+<p>支持本机未压缩 PCM WAV，8、16、24 或 32 位整数，单次分析最长 60 分钟。无音乐时可以先手填时长与 BPM 做分镜规划。导入后查看波形与自动估计值，可连续点击「敲击测速」至少四次，定位第一个明确重拍后点「此处为首拍」。</p>
+<p>检查前、中、后三处重拍。若越往后偏得越远，修正 BPM。始终偏同一个时长，修正首拍偏移。自动分析可能选到一半或两倍速度。切换拍号、细分后导出 30 fps 节拍表。相邻细分可能落到同一整数帧。</p>
+<p>「口型」按音量包络驱动一条表情轨。选择模型真实存在的张嘴表情，再调门限、倍率、采样间隔、偏移与平滑。建议使用干净的人声轨。伴奏和鼓点也会驱动嘴部，工具不区分音素。生成后到「轨道映射」合入表情。</p>
+<div class="tip">镜头页默认静音。工程含 WAV 时，在时间码旁点扬声器开启音乐跟随，再按空格，即可从当前帧试听。切走页面会停止。请在 MMD 按同一时间起点载入实际 WAV。</div>
+</section>
+<section id="check">
+<h2><b>10　工程体检</b>导出前先核对素材</h2>
+<figure><a href="images/工程体检.png"><img src="images/工程体检.png" alt="工程体检汇总及逐项处理入口"></a></figure>
+<ul>
+<li>检查选定的原始素材能否读取、贴图引用、同名骨骼及动作和表情匹配情况。部分动作自带原角色专属头发、饰品和表情，匹配率低时先看实际使用的主要轨道。</li>
+<li>检查同轨同帧冲突、镜头切点和末帧时差。允许片头留白或音乐尾奏时，末帧不同也可能符合预期。点对应工具入口处理。</li>
+<li>体检针对项目当前选中的文件。需要检查新导出的结果时，打开空白项目，载入本次输出副本和对应素材，再运行检查。报告可导出 CSV。</li>
+</ul>
+<div class="warn">三维预览用于判断取景和定位材质，骨骼、IK、蒙皮与部分表情经过简化。MMD 的实际插值、材质着色、物理和 MME 效果可能不同。最终请在 MMD 用工程副本核对。</div>
+</section>
+<section id="project">
+<h2><b>11　项目与快捷键</b>保存本次工作，复用下一套素材</h2>
+<p>点左上角项目名可以重命名、另存、打开最近项目、恢复上一份草稿或重新打开 Lumi。默认保存本机草稿。重要节点用 <kbd>Ctrl + S</kbd> 写入 <code>.mmda</code>。文件保存素材的本机路径、参数和编辑记录，移动素材后需重新指定。</p>
+<p>一次可导入最多 80 个素材。多份 PMX 加入队列后，可以在顶部切换。批量适配沿用同一参考模型、动作、镜头与参数，批量材质则采用各模型各自的编辑记录。开始之前核对勾选项。可在当前模型完成后停止。</p>
+<table><thead><tr><th>快捷键</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td>Ctrl + I / O</td><td>导入素材 / 打开工坊项目。</td></tr>
+<tr><td>Ctrl + S<br>Ctrl + Shift + S</td><td>保存 / 另存工坊项目。保存项目与导出 VMD 或 PMX 是不同操作。</td></tr>
+<tr><td>Ctrl + Z / Y</td><td>撤销 / 重做本次项目编辑。已导出的文件会保留。文本输入框保留自身撤销行为。</td></tr>
+<tr><td>Alt + 1 至 7</td><td>按左侧导航顺序切换七个工具。</td></tr>
+<tr><td>空格、←、→</td><td>在镜头页播放、暂停、前后逐帧。按住 Shift 每次跳 10 帧。先离开数字输入框。</td></tr>
+<tr><td>F1 / Esc</td><td>打开帮助 / 关闭弹窗或退出放大查看。</td></tr>
+</tbody></table>
+<h3>高分屏与工作区</h3>
+<p>点左下角齿轮，再选「工作区」。界面可在 Windows 显示比例基础上缩放 75% 至 175%。内容太大时可以先试 85% 或 90%。窄窗口的设置入口在顶栏。偏好设置保存在本机，不写入模型或工坊工程。</p>
+<p>想让界面跟着角色换色，请看<a href="#monet">动态主题</a>。如果模型加载或播放不流畅，请看<a href="#perf">预览性能</a>。</p>
+<h3>文件与隐私</h3>
+<p>素材处理在本机完成。网页搜索会把角色关键词交给浏览器，主动下载会访问指定网站。未经操作不会自动联网替你找模型。WebView2 运行时与 Windows 更新由系统管理。</p>
+<p>草稿、偏好和个人词典使用本机 WebView2 数据。参考库和预览缓存位于 <code>%LOCALAPPDATA%\MMDAtelier</code>，正常退出会清理本窗口的预览临时文件。项目、体检、检查报告与贴图清单可能包含本机文件路径，分享前请检查。</p>
+</section>
+<section id="monet">
+<h2><b>12　Monet 动态主题</b>让工作区跟随角色换色</h2>
+<p>点顶栏的调色盘，或从齿轮进入「外观与设置 → 主题配色」。左侧显示当前来源、提取出的候选色和十六进制色值。选项立即生效，点「完成」即可回到项目。</p>
+<figure><a href="images/动态主题.png"><img src="images/动态主题.png" alt="自动取色来源、配色风格、色板和锁定控件"></a><figcaption>原始色值用于生成配色。按钮会根据明暗模式和文字对比度调整亮度。</figcaption></figure>
+<ol>
+<li><strong>目标角色</strong>　先从 PMX 材质生成颜色。预览贴图加载后，工坊再结合材质面数、透明度与贴图样本更新色板。切换参考模型不会改变取色来源。骨架模式可使用材质颜色或本次会话已生成的色板。</li>
+<li><strong>图片</strong>　选一张本机 PNG、JPEG、WebP、BMP、TGA 等图片，也可直接拖进主题配色窗口。工坊在本机缩小图片并读取颜色样本，图片来源偏好只保存色值。换图点左侧「换图片」。上限为 64 MB、3200 万像素。全透明图片不会覆盖当前色板。</li>
+<li><strong>系统色与壁纸</strong>　系统色读取 Windows 强调色。壁纸以本机桌面背景缓存为主，仅在使用这个来源时读取。回到工坊时重新检查，也能手动刷新。如果壁纸位于远程位置、不可读取或使用纯色背景，建议选系统色或图片。</li>
+<li><strong>固定色</strong>　点锁形图标保留当前颜色，或选一个色块。可以用色盘自定义，也可以输入 <code>#336B91</code> 这样的六位色值，按回车。点爱心收藏，最多保留八种颜色。想继续自动换色，选「目标角色」。</li>
+</ol>
+<p>明暗模式可以跟随系统，也可固定浅色或深色。柔和适合长时间工作，鲜明保留较强的色彩倾向，表现会重新组合主辅色，素雅降低饱和度，单色减少界面色彩。需要更清楚的文字边界时，打开「增强文字和控件对比度」。错误和警告仍保留提示色。</p>
+<div class="tip">主题使用本地 <a href="https://github.com/material-foundation/material-color-utilities">Material Color Utilities</a> 生成，只更改界面与摄影棚背景。检查材质时可以将取景背景固定为深灰或浅灰。换主题不会更改角色本身的颜色、贴图文件或 VMD。</div>
+</section>
+<section id="perf">
+<h2><b>13　预览性能</b>先校构图，再看材质</h2>
+<p>点预览画面右下角的档位标签，或选择「设置 → 预览性能」。推荐先用自动。载入大模型时，先显示网格和动作，右下角提示贴图进度。进度消失后再检查发色、服装和透明材质。</p>
+<figure><a href="images/预览性能.png"><img src="images/预览性能.png" alt="预览性能选择、刷新上限和自适应分辨率开关"></a></figure>
+<table><thead><tr><th>选择</th><th>适用场景</th></tr></thead><tbody>
+<tr><td>自动</td><td>根据启动时检测到的处理器、内存和目标模型复杂度，选择均衡、流畅或骨架。均衡模式默认最高 1.5×，可以手动调节。</td></tr>
+<tr><td>流畅</td><td>适合核显、内存紧张或模型面数较多的情况。预览贴图最长边不超过 384 像素，画布最高 1×，减少界面动画和模糊效果。</td></tr>
+<tr><td>骨架</td><td>无需 WebGL。跳过网格和贴图，保留动作关节、相机、分屏与参考角色。这里看不到衣服轮廓、材质与表情。材质页有 WebGL 时采用流畅预览，否则保留表格和缩略图。</td></tr>
+<tr><td>精细</td><td>用于复查材质和轮廓，贴图最长边最高 1024 像素，画布最高 2×。实际分辨率还受屏幕和画布像素预算限制。</td></tr>
+</tbody></table>
+<figure><a href="images/骨架模式.png"><img src="images/骨架模式.png" alt="用骨架观察动作和参考角色构图"></a><figcaption>骨架中的头部圆形和躯干轮廓仅作为位置提示。</figcaption></figure>
+<ul>
+<li>打开「显示播放帧率」后，播放时看刷新帧率，暂停时看画布尺寸。均衡和流畅模式可在播放变慢时降低画布分辨率，暂停后恢复。</li>
+<li>仍然卡顿，可以把显示帧率上限从 30 改为 24 或 15。播放跟随时间或已启用的项目音频，跳过部分画面刷新，时间轴和镜头导出仍按每秒 30 帧计算。</li>
+<li>普通镜头的整体距离和垂直偏移可以在拖动过程中即时预览，松手后更新完整计算。涉及区间、分镜修正或智能精简时，需要重新核对关键帧。</li>
+<li>预览支持常用的乘算和加算球面贴图。部分 Toon、附加 UV、特殊变形、物理与 MME 效果需要回到 MMD 复查。</li>
+</ul>
+<div class="warn">预览降档不会降低镜头、动作或 PMX 导出精度。「贴图整理」中主动设置缩放上限则会改变导出副本。性能数据和适用范围见<a href="实测报告.txt">本机实测报告</a>。</div>
+</section>
+<section id="faq">
+<h2><b>14　常见问题</b>遇到问题时</h2>
+<details open><summary>哪些文件可以直接打开</summary><p>PMX 2.0 / 2.1、VMD 0002、整数 PCM WAV 和本工具的 .mmda 项目。PMD、PMM 或压缩音乐不能直接作为上述输入。可从 MMD 分别保存动作和镜头，再导入工坊。</p></details>
+<details open><summary>为什么双击后打不开</summary><p>请完整解压 ZIP，确保 MMDAtelier.exe 和 runtime、core、ui、sample 目录及三个 DLL 在同一层。推荐 Windows 10 / 11 x64，需 .NET Framework 4.8 和 <a href="https://developer.microsoft.com/microsoft-edge/webview2/">Microsoft Edge WebView2 运行时</a>。程序内含独立的 Python 运行环境，无须安装 Python。网格预览依赖 WebGL 2。缺少 WebGL 2 时镜头页可以使用骨架预览。</p></details>
+<details open><summary>画面空白，或模型太大无法预览</summary><p>先看工程体检和贴图页。模型缺少日文「頭」骨、骨骼循环、贴图无法解码、显卡不支持三维预览，都会影响显示。尝试选择「流畅」或「骨架」，也可先试直接导出。模型预览过大时可在贴图整理另存一份低分辨率副本。</p></details>
+<details open><summary>逐帧模式提示重复帧，或分镜跳变不自然</summary><p>在时间轴先合并同帧记录，再把副本作为相机镜头。检查是否把有意的快切当成平移。构图巡检会跳到建议检查的帧。第一次调整时先关闭额外偏移、精简和分镜微调，以便定位影响因素。</p></details>
+<details open><summary>原素材有没有被替换</summary><p>工坊导出会新建副本。只有主动保存已经打开的 .mmda 项目时才更新该项目。旧版独立工具可继续保留。这里仅处理制作素材，不包含视频编码器，也不需要注册插件。</p></details>
+<details open><summary>如何迁移或移除</summary><p>复制整个程序目录即可迁移。个人预设和草稿保留在原电脑。移除时先备份项目、参考库与个人数据，关闭程序后移走程序目录和快捷方式。不要误删素材或导出目录。</p></details>
+</section>
+<footer><a href="#top">返回顶部 ↑</a><small>MMD 工坊 1.1.0　·　离线图文指南　·　<a href="实测报告.txt">查看本机测试说明</a></small></footer>
+</main></div>
+</body>
+</html>

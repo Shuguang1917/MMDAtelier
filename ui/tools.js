@@ -1,0 +1,12 @@
+import {S} from './common.js';
+import * as timeline from './timeline.js';
+import * as mapping from './mapping.js';
+import * as beat from './beat.js';
+import * as check from './check.js';
+const app={timeline,mapping,beat,check};
+export const mount=(page,id)=>app[page].mount(page,id);
+export const unmount=()=>app[S.page]?.unmount?.();
+export const act=(...args)=>app[S.page]?.act?.(...args);
+export const change=(...args)=>app[S.page]?.change?.(...args);
+export const live=(...args)=>app[S.page]?.live?.(...args);
+export const key=(...args)=>app[S.page]?.key?.(...args);

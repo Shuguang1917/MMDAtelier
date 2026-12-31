@@ -1,0 +1,39 @@
+﻿MMD 工坊 1.1.0 · 第三方组件与授权文件
+
+Microsoft.Web.WebView2 · 1.0.3650.58
+  Microsoft.Web.WebView2.Core.dll、Microsoft.Web.WebView2.WinForms.dll、WebView2Loader.dll
+  https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3650.58
+  许可见 WebView2.txt。系统 WebView2 Runtime 由 Windows 环境提供。
+
+Three.js r169 · MIT
+  https://github.com/mrdoob/three.js/tree/r169
+  ui/vendor/three.js 与 CCDIKSolver.js。后者的模块导入位置已改为本地。许可见 three.txt。
+
+Google Material Color Utilities · 0.4.0 · Apache License 2.0
+  https://github.com/material-foundation/material-color-utilities
+  https://www.npmjs.com/package/@material/material-color-utilities/v/0.4.0
+  ui/vendor/monet 包含主题生成、量化和评分所需模块。已补齐浏览器模块后缀并移除源映射引用。
+  Copyright Google LLC，具体年份见各文件。许可见 MaterialColorUtilities.txt。
+
+Google Material Symbols Rounded · Apache License 2.0
+  https://github.com/google/material-design-icons
+  https://www.npmjs.com/package/material-symbols/v/0.51.0
+  ui/vendor/rounded.woff2。许可见 MaterialSymbols.txt。
+
+CPython 3.14.11 · Windows embeddable amd64
+  https://www.python.org/downloads/release/python-31411/
+  许可与声明见 runtime/LICENSE.txt。为便携运行添加了本地 Lib 搜索路径。
+
+NumPy 2.5.5
+  https://pypi.org/project/numpy/2.5.5/
+  许可及所含数值库声明见 runtime/Lib/numpy-2.5.5.dist-info/licenses/。
+
+Pillow 13.0.0
+  https://pypi.org/project/pillow/13.0.0/
+  许可与所含图像组件声明见 runtime/Lib/pillow-13.0.0.dist-info/licenses/。
+
+设计参考
+  https://m3.material.io/get-started
+  https://m3.material.io/foundations/desktop/components
+  工坊为独立工具。界面采用 Material 3 Expressive 和桌面布局建议。
+  Lumi 示例及项目图标为本工具制作。发布包不包含用户的第三方模型、音乐与工程文件。
