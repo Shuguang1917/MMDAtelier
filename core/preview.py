@@ -219,7 +219,8 @@ def render(args):
             simulated,count,failed=physics.simulate(pmxio.load(check_path(args['target'],'.pmx')),motion,
                 steps,p.get('physicsWarmup',6),p.get('physicsGravity',9.8),p.get('physicsFloor',True))
             preview_motion=adapted_motion(simulated)
-            info=f'Bullet 2.75 · {steps*30} Hz · {count} 根物理骨骼 · 仅预览'
+            substeps=' · 小刚体 2 子步' if simulated.split_fast else ''
+            info=f'Bullet 2.75 · {steps*30} Hz{substeps} · {count} 根物理骨骼 · 仅预览'
             if failed:info+=f' · {failed} 根异常骨骼保留原动作'
             if stats:stats=dict(stats,log=stats['log']+[info])
             if failed:err=info

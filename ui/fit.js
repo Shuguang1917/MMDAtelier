@@ -3,7 +3,7 @@ import {autosave,defaults} from './project.js';
 import {showPresets,savePreset,removePreset,usePreset} from './presets.js';
 import {cache,busy} from './common.js';
 import {stage} from './scene.js';
-import {renderOptions,setBudget} from './performance.js';
+import {renderOptions,setBudget,PreviewClock} from './performance.js';
 import {auditDialog,shotList,shotEdit,applyShot} from './shots.js';
 let physicsInfo='',advanced=false,compare='after',expanded=false,orbit=false,playing=false,timer=0,frame=0,end=0,stats=null,request=0,current=0,keys=[],rate=1,viewObserver=null,stopDrag=null;
 const live=()=>current===S.serial&&S.page==='fit';
@@ -175,10 +175,15 @@ function tracks(){
 }
 function seek(value,force=true){
     if(!live()||!$('#scrub'))return;
-    const n=clamp(Math.round(value||0),0,end||0);
-    if(n===frame&&!force)return;
-    frame=n;S.p.view.frame=n;stage.frame=n;autosave();
+    const sample=clamp(force?Math.round(value||0):value,0,end||0);
+    if(!force&&sample===stage.frame)return;
+    const n=Math.floor(sample);
+    const changed=n!==frame;
+    stage.frame=sample;
     stage.draw();
+    // Draw subframes without serializing projects or updating inputs at 120 Hz.
+    if(!force&&!changed)return;
+    frame=n;S.p.view.frame=n;autosave();
     $('#scrub').value=n;$('#frame').value=n;
     $('.time-track').style.setProperty('--at',(100*n/Math.max(1,end))+'%');
     $('#time-label').textContent=sec(n/30);
@@ -191,10 +196,10 @@ function play(on){
     const b=$('[data-act="play"]');if(b)b.innerHTML=ic(playing?'pause':'play_arrow',24,true);
     if(music)music.pause();
     masterAudio=false;
-    if(!playing)return;
+    if(!playing){stage.frame=frame;return}
     if(frame>=end)seek(0);
-    let start=performance.now(),from=frame,next=0;
-    const cap=[15,24,30].includes(+S.cfg.frameCap)?+S.cfg.frameCap:30;
+    let start=performance.now(),from=frame;
+    const clock=new PreviewClock(S.cfg.frameCap);
     if(music&&(!isFinite(music.duration)||from/30<music.duration)){
         const player=music;
         player.currentTime=from/30;player.playbackRate=rate;
@@ -205,12 +210,11 @@ function play(on){
         if(!playing||!live())return;
         if($('#modal').open||document.hidden){play(false);return}
         if(masterAudio&&music?.ended){from=Math.round(music.duration*30);start=t;masterAudio=false}
-        const f=masterAudio&&music?Math.floor(music.currentTime*30):from+Math.floor((t-start)*.03*rate);
-        if(f>end){play(false);seek(end);return}
-        if(t>=next&&f!==frame){
-            // Cap display work only. Timing always follows audio or the elapsed clock.
-            if(cap<30||rate>1)next=Math.max(t-1000/cap,next||t)+1000/cap;
-            stage.measure(t,Math.min(cap,30*rate));
+        const source=masterAudio&&music?music.currentTime*30:from+Math.max(0,t-start)*.03*rate;
+        if(source>=end+1){play(false);seek(end);return}
+        const f=clock.sample(t,source);
+        if(f!==null&&Math.min(f,end)!==stage.frame){
+            stage.measure(t,clock.cap>30?Math.min(clock.refresh,clock.cap):Math.min(clock.cap,30*rate));
             seek(f,false);
         }
         timer=requestAnimationFrame(tick);

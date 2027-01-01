@@ -42,7 +42,7 @@ def files(args):
         except Exception as exc:results.append(dict(path=str(value),error=str(exc)))
     return results
 def boot(args):
-    return dict(out=str(DEFAULT_OUT),demo=template_example(),version='1.2.0',
+    return dict(out=str(DEFAULT_OUT),demo=template_example(),version='1.2.1',
         library=str(sources.CACHE),roots=list(map(str,lib_defaults())),base=str(BASE),data=str(DATA),cache=str(CACHE))
 def mat_names(args):
     return assets.names(args['rows'],args)

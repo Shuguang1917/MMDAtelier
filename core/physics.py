@@ -86,7 +86,13 @@ def simulate(model,motion,steps=2,warmup=6,gravity=9.8,floor=True):
     poses=np.empty((frames,n,7),'<f4')
     for j,k in enumerate(ids):poses[:,j,:3],poses[:,j,3:]=fk(k)
     if not np.isfinite(poses).all() or abs(poses).max()>1e5:raise ValueError('姿态异常')
-    payload=struct.pack('<7if',0x41323735,n,len(joints),frames,steps,warmup,int(bool(floor)),gravity)+np.asarray(bodies,'<f4').tobytes()+np.asarray(joints,'<f4').tobytes()+poses.tobytes()
+    # A long 30 Hz step can drive a small accessory more than half its
+    # radius under gravity alone. Use two cheaper half-steps for that case.
+    def radius(b):
+        return min(b[3:6]) if b[2]==1 else b[3]
+    split=steps==1 and any(b[17] and b[12]>0 and radius(b)<2*10*gravity/(30*30) for b in bodies)
+    flags=int(floor)|(int(split)<<1)
+    payload=struct.pack('<7if',0x41323735,n,len(joints),frames,steps,warmup,flags,gravity)+np.asarray(bodies,'<f4').tobytes()+np.asarray(joints,'<f4').tobytes()+poses.tobytes()
     worker=Path(__file__).with_name('physics275.exe')
     try:
         res=subprocess.run([str(worker)],input=payload,capture_output=True,timeout=20,creationflags=subprocess.CREATE_NO_WINDOW)
@@ -149,5 +155,6 @@ def simulate(model,motion,steps=2,warmup=6,gravity=9.8,floor=True):
     if not blocks:raise ValueError('没有可匹配的物理骨骼')
     v=motion.copy()
     v.preview_ids=by_id
+    v.split_fast=split
     v.arr[0]=np.concatenate([motion.bones[~np.isin(motion.bones['f0'],list(by_id))],*blocks])
     return v,len(blocks),len(failed)

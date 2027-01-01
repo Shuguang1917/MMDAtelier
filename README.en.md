@@ -1,56 +1,92 @@
-<p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
+<p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
-![MMD Atelier promotional illustration featuring Hatsune Miku](docs/promo/hero.png)
+![MMD Atelier](docs/promo/hero.png)
 
-# MMD Atelier
+<h1 align="center">MMD Atelier</h1>
+<p align="center"><strong>Keep the eyes in frame when you change characters.</strong></p>
+<p align="center">
+  <a href="https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/MMDAtelier-1.2.1-Win64.zip"><img alt="Download for Windows x64" src="https://img.shields.io/badge/Windows_x64-Download_v1.2.1-00786F?style=for-the-badge"></a>
+  <a href="https://github.com/Shuguang1917/MMDAtelier/releases/tag/v1.2.1"><img alt="Release notes" src="https://img.shields.io/badge/v1.2.1-Release_notes-37465A?style=for-the-badge"></a>
+</p>
+<p align="center"><a href="https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/MMDAtelier-1.2.1-Win64.zip">Portable ZIP</a> · <a href="https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/SHA256.txt">SHA-256</a> · <a href="docs/实测报告.txt">Test notes (Chinese)</a> · <a href="https://github.com/Shuguang1917/MMDAtelier/issues">Issues</a></p>
 
-**Keep the framing when you switch characters.** A close-up that worked for one PMX model can cut off another character’s face. MMD Atelier adjusts camera position and distance using a reference model and motion. Compare the two shots at the same frame, then export an editable camera VMD for MikuMikuDance.
+A close-up framed for a tall dancer can land on a shorter character’s forehead. MMD Atelier uses the proportions of two PMX skeletons and the motion to adjust the camera’s position and distance. Compare the same instant with a draggable divider, then export an editable camera VMD for MikuMikuDance.
 
-**[Download for Windows x64](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.0/MMDAtelier-1.2.0-Win64.zip)** · [v1.2.0 release](https://github.com/Shuguang1917/MMDAtelier/releases/tag/v1.2.0) · [SHA-256](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.0/SHA256.txt) · [Report an issue](https://github.com/Shuguang1917/MMDAtelier/issues)
+![Lumi at frame 92 with the original camera on the left and the fitted camera on the right](docs/images/分屏对比.png)
 
-Windows 10 or 11 x64, .NET Framework 4.8 and Microsoft Edge WebView2 Runtime are required. Extract the entire ZIP and run `MMDAtelier.exe`. Keep the folders and DLLs alongside it. Python is bundled. The executable is unsigned. **The app interface is in Simplified Chinese**, so this guide includes the labels you will see.
+*Lumi demo · Frame 92. Compare the eye line and the space above the head.*
 
-## Try frame 92
+## Meet Lumi
 
-Open the bundled Lumi project. Press Space to play or pause, go to frame `92`, select **对比** (Compare) and drag the divider. Look at the eyes and the space above the head. The original camera is on the left and the adjusted camera is on the right.
+![Lumi in Atelier, front, side and back](docs/images/Lumi.png)
 
-[See the in-app comparison at frame 92](docs/images/分屏对比.png)
+[Get Lumi · PMX + Blender 4.2](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/Lumi-1.2.1-PMX-Blender.zip) · [Blink close-up](docs/images/Lumi特写.png) · [Model generator](build/demo.py)
 
-## Fit a camera to your own character
+Lumi is Atelier’s original demo character. Two bones drive her side ponytail. Step through frames 35–40 to inspect the eyelids closing over the eyes, then jump to frame 92. Both PMX sizes have 61 bones, 15 morphs and 24 materials.
 
-1. **Import** with `Ctrl + I`. Set **目标模型** to the new PMX and **参考模型** to the PMX the camera was designed for. Load the character motion and camera VMD files into their separate slots. If you are unsure about the reference, use the magnifying glass to review candidates.
-2. **Start with the original keys.** Choose **仅镜头** (Camera only) and **智能构图 · 原关键帧** (Smart framing at original keys). Use **构图巡检** to locate shots that need attention. Change distance for a sequence that is too tight, or adjust vertical offset for a single shot.
-3. **Review fast motion.** If the character leaves the frame during a jump between keys, try **逐帧补偿** (Per-frame correction). For fewer keys to edit later, compare the result with **智能精简** (Key reduction) under **高级** (Advanced).
-4. **Export** with **导出镜头 VMD**. In a copy of your MMD project, load `镜头.vmd` in camera mode. Keep the original character motion for camera-only exports. For **联动导出** (Paired export), load the new motion too.
+Keep both PNG files beside the models. The original camera fits Lumi_Ref.pmx. Fit it to Lumi.pmx in Atelier before loading the new camera in MMD. The Blender file includes packed textures, an editable mesh, FK rig and shape keys. Use the PMX version in MMD for leg IK and Bullet physics.
 
-Press `Ctrl + S` to save an `.mmda` project. It references local files by path. Keep those assets in place. Look in `Documents\MMD 工坊导出` for exports or click the clock in the toolbar.
+## Try the demo
 
-> Framing and collision checks use simplified bones and projections. Review hair, clothing, wings, props, physics and MME effects in MMD. The package does not include MMD or a video encoder.
+Windows 10 / 11 x64 requires .NET Framework 4.8 and Microsoft Edge WebView2 Runtime. The app is unsigned. Extract the entire portable ZIP and run `MMDAtelier.exe` alongside its folders and DLLs. Python is bundled. The interface is in Simplified Chinese.
 
-## More tools in the same project
+Open the built-in demo, press Space to pause, enter frame `92` and click **对比** (Compare). Drag the divider left and right. F1 opens the Chinese manual.
 
-| ![Hatsune Miku with a camera](docs/promo/camera.png) | ![Hatsune Miku with color swatches](docs/promo/palette.png) |
+## Fit your first shot
+
+Press **Ctrl + I** to import assets. Use the labels below to distinguish the two VMD slots.
+
+| Interface label | File |
 | --- | --- |
-| **Camera and motion** · Locate cuts on the [timeline](docs/images/时间轴.png), check flagged frames in the [shot review](docs/images/构图巡检.png), or fit a camera to several models in a batch. | **Materials and color** · [Translate and group materials](docs/images/材质分组.png) and [organize textures](docs/images/贴图整理.png). Monet can pick interface colors from the model or keep a palette you choose. |
+| 目标模型 · Target | PMX of the new performer |
+| 参考模型 · Reference | PMX used for the original shot. The magnifier helps find candidates |
+| 角色动作 · Motion | VMD with bone and facial animation |
+| 相机镜头 · Camera | VMD with camera keyframes |
 
-- **After import** · Review [track names](docs/images/轨道映射.png) and run a [project check](docs/images/工程体检.png) for asset issues.
-- **Timing** · Compare motion against [beat markers](docs/images/节拍标记.png).
-- **Slower hardware** · Click the [preview quality control](docs/images/预览性能.png) in the lower right. Try **流畅** (Performance) or **骨架** (Skeleton). A 15 or 24 fps display cap leaves exported VMD timing unchanged. Switch back to a mesh view and let textures load before checking clothing.
+1. Select **仅镜头** (Camera only) and **智能构图 · 原关键帧** to keep the original keyframe timing.
+2. Use **构图巡检** to find shots that may crop the performer. Increase camera distance for a tight sequence or change the vertical offset for one shot.
+3. For a jump or a quick crouch, try **逐帧补偿** (Per-frame correction). To make later edits easier, try **高级 → 智能精简** and check the cuts again.
+4. In a copy of your MMD project, switch to camera mode and load `镜头.vmd`. Camera-only exports use the original motion. For a paired export, also load the new motion onto the character.
 
-## Documentation and builds
+**Ctrl + S** saves an `.mmda` project containing local file references. Keep the assets with it when moving computers. Exports default to `Documents/MMD 工坊导出`. The clock icon opens export history.
 
-## Preview and export in 1.2.0
+## Preview at 60 or 120 fps
 
-- Open **设置 → 预览性能** for MMD-style lighting and self-shadow controls. The viewport reads PMX toon ramps, sphere maps and outlines, plus VMD light colors, directions and shadow switches. Lite skips outlines and self-shadows.
-- Choose **镜头适配 → 高级 → 物理预览** for the optional Bullet 2.75 preview. Start at 60 Hz with six warm-up frames and gravity 9.8. Use Compare to inspect hair and accessories on the adjusted side. MMD simulates physics again at playback. The preview adds no physics keys to exports.
-- Motion and paired exports detect incompatible fixed axes on upper-arm and forearm twist bones. Eligible chains are baked per frame while retaining finger tracks. Review contact poses in MMD.
+Open **设置 → 预览性能 → 预览帧率上限** (Settings → Preview performance → Frame rate cap). Try 60 fps first to inspect a wrist or a strand of hair during a fast turn.
 
-Press `F1` or open the [illustrated Chinese manual](docs/使用说明.html) locally after extraction. See also the [test report](docs/实测报告.txt) and [offline source bundle](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.0/MMDAtelier-1.2.0-Source.zip).
+| Setting | What changes |
+| --- | --- |
+| 15 / 24 / 30 fps | Defaults to 30. Lower caps reduce work without slowing the motion |
+| 60 / 120 fps | Playback samples poses between timeline frames. Display refresh, WebView2 and system load limit actual throughput |
+| Bullet 2.75 preview | Opt in under **镜头适配 → 高级**. A separate 30 / 60 / 120 Hz setting controls simulation steps |
+| VMD timing | Stays at 30 fps. Pausing returns to a whole frame. Preview samples and simulated physics stay out of the exported VMD |
+
+For smoother hair and fabric edges, set **模型抗锯齿** to hardware MSAA or MSAA with supersampling. Auto prefers hardware. Lite and skeleton modes skip antialiasing. Hover over the preview badge to see the active sampling mode.
+
+For jittery accessories, start with 60 Hz physics and try 120 Hz if needed. The solver now keeps locked axes constrained, limits stiff spring rebound and subdivides 30 Hz steps for tiny dynamic bodies. Very light accessories can still shake.
+
+![Preview performance with the 120 fps cap selected](docs/images/预览性能.png)
+
+## Inside the workshop
+
+| [Framing checks](docs/images/构图巡检.png) | [Timeline](docs/images/时间轴.png) |
+| --- | --- |
+| ![Framing checks](docs/images/构图巡检.png) | ![Timeline](docs/images/时间轴.png) |
+| Review potential cropping by shot | Compare motion and camera keys |
+| **Material groups** | **Project checks** |
+| ![Material groups](docs/images/材质分组.png) | ![Project checks](docs/images/工程体检.png) |
+| Organize material names and groups | Check asset references before handoff |
+
+Explore [texture cleanup](docs/images/贴图整理.png), [track mapping](docs/images/轨道映射.png), [beat markers](docs/images/节拍标记.png) and [dynamic themes](docs/images/动态主题.png).
+
+## What should I double-check in MMD?
+
+Atelier previews toon shading, sphere maps, outlines, VMD lighting and self-shadowing. Shared toon textures and some deformations are approximate. Arm collision checks use simplified bones, so fingers can still clip through clothing when the counter reads zero. Play from the beginning in MMD to check wrists, hair, clothing, wings and MME effects.
 
 <details>
-<summary>Build, test and configure the model library</summary>
+<summary>Build and test from source</summary>
 
-Run these commands in Windows PowerShell at the repository root using the bundled dependencies.
+Extract the [Source.zip](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/MMDAtelier-1.2.1-Source.zip) and open Windows PowerShell at its root. The archive includes offline build dependencies.
 
 ~~~powershell
 .\build\compile.ps1 -Release
@@ -58,10 +94,17 @@ Run these commands in Windows PowerShell at the repository root using the bundle
 .\MMDAtelier.exe
 ~~~
 
-Set `MMD_ATELIER_MODEL_DIR` to override the default reference library at `Documents\MMDAtelier\Models`. The app also checks `Documents\MMDfit\参考模型`. See [build notes](构建说明.txt) for desktop tests.
+Close the app before building the test host and running the desktop preview suite.
+
+~~~powershell
+.\build\compile.ps1
+.\tests\desktop.ps1 -Test physics.js
+~~~
+
+[Build notes (Chinese)](构建说明.txt) · [Third-party licences](licences/)
 
 </details>
 
-When [filing an issue](https://github.com/Shuguang1917/MMDAtelier/issues/new), include the version, preview quality, frame number and reproduction steps. Hide local paths in screenshots and omit private projects or assets you cannot redistribute.
+For bug reports, include the version, GPU, preview settings, frame number and steps to reproduce. Hide personal paths and share only assets you have permission to publish.
 
-The [Hatsune Miku illustrations](docs/promo/) are AI-generated promotional art. This independent, unofficial project does not include a Hatsune Miku model. See [third-party notices](licences/).
+Independent, unofficial project. The AI-generated [Hatsune Miku artwork](docs/promo/) is promotional. No Hatsune Miku model, MMD executable or video encoder is included.

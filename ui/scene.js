@@ -347,21 +347,42 @@ class Stage{
         document.addEventListener('palettechange',()=>{if(this.wire)this.requestDraw()});
     }
     reset(){this.yaw=0;this.pitch=.085;this.dist=1;this.lift=0}
+    releaseRenderer(){
+        const old=this.renderer;
+        this.revision++;
+        this.clear();
+        this.plane.material.map.dispose();this.plane.material.dispose();this.plane.geometry.dispose();
+        this.renderer=null;this.width=0;
+        old.dispose();old.forceContextLoss();
+    }
     init(mode){
         if(mode==='skeleton'){
             if(!this.joints)this.joints=new JointView();
             return this.joints.canvas;
         }
+        // Default-framebuffer multisampling is immutable after context creation.
+        const lite=mode==='lite',msaa=!lite&&S.cfg.antialias!=='off';
+        if(this.renderer&&this.requestedMSAA!==msaa)this.releaseRenderer();
         if(!this.renderer){
             try{
-                const lite=mode==='lite';
-                this.renderer=new T.WebGLRenderer({antialias:!lite,alpha:true,powerPreference:lite?'low-power':'default',preserveDrawingBuffer:false});
+                const options={antialias:msaa,alpha:true,powerPreference:lite?'low-power':'default',preserveDrawingBuffer:false};
+                let renderer;
+                try{renderer=new T.WebGLRenderer(options)}
+                catch(e){
+                    if(!msaa)throw e;
+                    renderer=new T.WebGLRenderer({...options,antialias:false});
+                }
+                this.renderer=renderer;this.requestedMSAA=msaa;
+                const gl=renderer.getContext();
+                this.samples=gl.getContextAttributes()?.antialias?gl.getParameter(gl.SAMPLES):0;
                 this.renderer.autoClear=false;
                 this.renderer.domElement.addEventListener('webglcontextlost',e=>{
+                    if(renderer!==this.renderer)return;
                     e.preventDefault();S.noGL=true;
                     if(this.target&&!this.wire)S.refresh();
                 });
                 this.renderer.domElement.addEventListener('webglcontextrestored',()=>{
+                    if(renderer!==this.renderer)return;
                     S.noGL=false;this.width=0;this.shadows.release();
                 });
             }catch{
@@ -407,13 +428,19 @@ class Stage{
         const text=[profileName(this.quality)];
         if(todo)text.push('贴图 '+(total-todo)+'/'+total);
         else if(lost)text.push(lost+' 张贴图缺失');
+        const aa=[];
+        if(!this.wire){
+            if(this.samples>1)aa.push(this.samples+'× MSAA');
+            if(this.superScale>1.01)aa.push(this.superScale.toFixed(1)+'× SSAA');
+        }
         if(S.cfg.monitor){
+            if(this.width>=700)text.push(...aa);
             if(this.playing&&this.budget.fps)text.push(this.budget.fps+' fps');
             else if(this.canvas)text.push(this.canvas.width+' × '+this.canvas.height);
         }
         const str=text.join(' · ');
         if(label.textContent!==str)label.textContent=str;
-        label.title=S.noGL?'WebGL 2 不可用，已自动改用骨架':'预览性能设置'+(a.loadError?' · '+a.loadError:'');
+        label.title=S.noGL?'WebGL 2 不可用，已自动改用骨架':'预览性能设置 · '+(aa.join(' + ')||'模型抗锯齿未启用')+(a.loadError?' · '+a.loadError:'');
         label.classList.toggle('pending',todo>0);
         label.classList.toggle('missing',!!lost);
     }
@@ -556,7 +583,12 @@ class Stage{
         const ceiling=this.wire?1.5:low?1:this.quality==='quality'?2:this.pixel||1.5;
         const pixels=low?1080000:this.quality==='quality'?6800000:3400000;
         const dynamic=this.playing&&S.cfg.adaptive&&this.quality!=='quality'&&!this.wire?this.budget.ratio:1;
-        const px=Math.min(ceiling,devicePixelRatio,4096/Math.max(w,h),Math.sqrt(pixels/(w*h)))*dynamic;
+        // Render above native resolution into the same alpha canvas. WebView2
+        // downsamples it to the existing CSS box (including the split view).
+        const aa=S.cfg.antialias,previousScale=this.superScale;
+        const scale=this.wire||low||aa==='off'?1:aa==='super'?2:aa==='auto'&&this.samples<2?1.5:1;
+        const px=Math.min(Math.min(ceiling,devicePixelRatio)*scale,4096/Math.max(w,h),Math.sqrt(pixels/(w*h)))*dynamic;
+        this.superScale=px/devicePixelRatio;
         if(this.wire){
             this.joints.begin(w,h,px);
             this.clipLeft=0;this.clipRight=divided?x:w;
@@ -577,7 +609,7 @@ class Stage{
             this.current=this.renderOne(this.compare==='before'&&!this.orbit,w,h);
             if(divided)r.setScissorTest(false);
         }
-        if(S.cfg.monitor&&!this.playing)this.indicate();
+        if(!this.playing&&(S.cfg.monitor||previousScale!==this.superScale))this.indicate();
     }
     drag(dx,dy){this.yaw-=dx*.011;this.pitch=clamp(this.pitch-dy*.01,-1.48,1.48);this.requestDraw()}
     wheel(dy,vertical){if(vertical)this.lift=clamp(this.lift+.0006*dy,-.6,.95);else this.dist=clamp(this.dist*Math.exp(.0011*dy),.075,4);this.requestDraw()}

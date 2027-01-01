@@ -147,7 +147,7 @@ function binding(key,v,el,e,commit){
         S.cfg[prop]=typeof S.cfg[prop]==='number'?+v:v;
         configRefresh();
         if(prop==='zoom')native('zoom',{value:+v}).catch(fail);
-        if(prop==='sharp'&&['fit','materials'].includes(S.page))go(S.page);
+        if((prop==='sharp'||prop==='antialias')&&['fit','materials'].includes(S.page))go(S.page);
         if(prop==='mmdLook'||prop==='selfShadow')return prefs.change(key,v);
         if(prop==='monitor')return prefs.change(key,v);
         return;

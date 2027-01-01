@@ -55,6 +55,40 @@ try{
  await size(1370,845);
 
  const project=await import('./project.js');
+ const {PreviewClock}=await import('./performance.js');
+ for(const hz of [15,24,30,60,120]){
+    const clock=new PreviewClock(hz),frames=[];
+    for(let i=0;i<240;i++){
+        const f=clock.sample(i*1000/240,i/8);
+        if(f!==null)frames.push(f);
+    }
+    check(frames.length===hz&&new Set(frames).size===hz,'sample count '+hz);
+    if(hz>=60)check(frames[1]===30/hz,'interpolated time '+hz);
+ }
+ for(const refresh of [60,90,120]){
+    const clock=new PreviewClock(120);
+    for(let i=0;i<refresh;i++)clock.sample(i*1000/refresh,i*30/refresh);
+    check(clock.refresh===refresh,'display budget '+refresh);
+ }
+ check(new PreviewClock(200).cap===30,'unsupported cap');
+ await stage.actor.ready;await select('compare','split');await change('#frame',92);await cap('camera92');
+ await select('compare','after');
+ for(const hz of [60,120,30]){
+    await click('palette');await select('prefTab','performance');
+    await change('cfg.frameCap',hz);
+    check(S.cfg.frameCap===hz,'frame cap setting');
+    if(hz===120)await cap('fps120');
+    await click('#modal [data-act=close]');await change('#frame',30);
+    const seen=[],draw=stage.draw;
+    stage.draw=function(){draw.call(this);if(this.playing)seen.push([this.frame,this.actor.bones.map(b=>b.matrixWorld.elements[12])])};
+    await click('play');await wait(1350);await click('play');stage.draw=draw;
+    const fractions=seen.filter(([f])=>!Number.isInteger(f)).length;
+    const changed=seen.filter(([f,pose],i)=>i&&pose.some((x,j)=>Math.abs(x-seen[i-1][1][j])>1e-7)).length;
+    await log({hz,count:seen.length,fractions,changed,first:seen[0]?.[0],last:seen.at(-1)?.[0]});
+    check(seen.length>3&&changed>2&&Number.isInteger(stage.frame),'animation '+hz);
+    check(hz>30?fractions>1:fractions===0,'subframe playback '+hz);
+ }
+ await change('#frame',0);
  const playMode=async mode=>{
     await click('palette');await select('prefTab','performance');
     if(S.cfg.performance!==mode)await select('quality',mode);

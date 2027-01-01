@@ -701,6 +701,46 @@ class PreviewPhysicsTests(unittest.TestCase):
         self.assertEqual(v.load(a['motion']).name,'source')
         self.assertEqual(fit.retarget(a)[2].name,'source')
 
+
+    def test_63_bullet_locked_axes(self):
+        import physics
+        # One fixed body and a small decoration joined at the same pivot.
+        # The lock starts exactly satisfied, so gravity should never open it.
+        class Rig:
+            bones=[['head',-1,0.,10.,0.],['charm',0,0.,10.,0.]]
+            grants=[];iks=[]
+            ids=[1]*8
+            physics_offset=0
+            rigid=2
+            joint=1
+            data=b''.join(struct.pack('<IIbBHB14fB',0,0,i,0,0,0,.3,1,1,0,10,0,
+                    0,0,0,1,.5,.5,0,.5,i) for i in (0,1))
+            data+=struct.pack('<IIIBbb24f',1,0,0,0,0,1,0,10,0,*([0]*21))
+        doc=v.Vmd()
+        doc.arr[0]=np.zeros(2,v.bone)
+        doc.bones['f0']=b'head'
+        doc.bones['f1']=[0,90]
+        doc.bones['f3'][:,3]=1
+        for rate in (1,2,4):
+            motion,n,failed=physics.simulate(Rig(),doc,rate)
+            self.assertEqual((n,failed),(1,0))
+            self.assertFalse(motion.split_fast)
+            offset=motion.bones[-91:]['f2']
+            self.assertLess(abs(offset).max(),1e-4)
+            self.assertLess(abs(np.diff(offset,axis=0)).max(),1e-5)
+
+        # A tiny radius should activate the extra half-step only in fast
+        # mode under gravity. Preserve floor-off and frame count.
+        small=Rig()
+        raw=bytearray(small.data)
+        struct.pack_into('<f',raw,struct.calcsize('<IIbBHB14fBIIbBHB'),.05)
+        small.data=bytes(raw)
+        for rate,gravity,split in [(1,9.8,True),(1,0,False),(2,9.8,False)]:
+            motion,_,_=physics.simulate(small,doc,rate,6,gravity,False)
+            self.assertEqual(motion.split_fast,split)
+            self.assertEqual(motion.end,doc.end)
+            self.assertLess(abs(motion.bones[-91:]['f2']).max(),1e-4)
+
 if __name__=='__main__':
     try:unittest.main(verbosity=2)
     finally:temp.cleanup()

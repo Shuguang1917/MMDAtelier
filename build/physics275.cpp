@@ -50,16 +50,23 @@ int main() {
     if (header[0] != 0x41323735 || n < 1 || n > 512 || nj < 0 || nj > 1024 ||
         nf < 1 || nf > 3601 || n * nf > 500000 || (steps != 1 && steps != 2 && steps != 4) ||
         warmup < 0 || warmup > 60 || gravity < 0 || gravity > 30) return 3;
+    // Bit 0 enables the floor. Bit 1 splits the fast profile's long step
+    // for tiny bodies, keeping a smaller iteration budget than 60 Hz.
+    const bool splitFast = (header[6] & 2) != 0;
+    if (splitFast && steps != 1) return 3;
+    if (splitFast) steps = 2;
     btDefaultCollisionConfiguration cfg;
     btCollisionDispatcher dispatcher(&cfg);
     btDbvtBroadphase broad;
     btSequentialImpulseConstraintSolver solver;
     btDiscreteDynamicsWorld world(&dispatcher, &broad, &solver, &cfg);
+    const int iterations = header[4] == 1 ? 16 : 18;
+    world.getSolverInfo().m_numIterations = iterations;
     world.setGravity(btVector3(0, -10 * gravity, 0));
     btStaticPlaneShape plane(btVector3(0, 1, 0), 0);
     btRigidBody ground(0, nullptr, &plane);
     GroundFilter filter;
-    if (header[6]) {
+    if (header[6] & 1) {
         filter.ground = &ground;
         broad.getOverlappingPairCache()->setOverlapFilterCallback(&filter);
         world.addRigidBody(&ground);
@@ -119,8 +126,32 @@ int main() {
             rest[a].inverse() * frame, rest[b].inverse() * frame, true);
         c->setLinearLowerLimit(vec(j + 8)); c->setLinearUpperLimit(vec(j + 11));
         c->setAngularLowerLimit(vec(j + 14)); c->setAngularUpperLimit(vec(j + 17));
+        // In 2.75 a limit exactly at its rest value creates no constraint
+        // row. A locked axis then falls under gravity for one substep and
+        // snaps back on the next. Keep a zero-speed row active at equality.
+        auto linear = c->getTranslationalLimitMotor();
+        linear->m_restitution = 0.2f;  // linear ERP in Bullet 2.75
+        for (int k = 0; k < 3; ++k) {
+            auto angular = c->getRotationalLimitMotor(k);
+            angular->m_ERP = 0.2f;
+            if (j[8+k] == j[11+k]) {
+                linear->m_enableMotor[k] = true;
+                linear->m_targetVelocity[k] = 0;
+                linear->m_maxMotorForce[k] = SIMD_INFINITY;
+            }
+            if (j[14+k] == j[17+k]) {
+                angular->m_enableMotor = true;
+                angular->m_targetVelocity = 0;
+                angular->m_maxMotorForce = SIMD_INFINITY;
+            }
+        }
         for (int k = 0; k < 6; ++k) if (j[20+k] > 0) {
-            c->enableSpring(k, true); c->setStiffness(k, j[20+k]);
+            c->enableSpring(k, true);
+            c->setStiffness(k, j[20+k]);
+            // The 2.75 spring motor uses fps * damping * k / iterations.
+            // Limit its requested displacement to 1/8 of the error per step
+            // without changing the PMX stiffness or available spring impulse.
+            c->setDamping(k, btMin(1.f, (0.125f * iterations) / j[20+k]));
         }
         c->setEquilibriumPoint();
         world.addConstraint(c, true);
@@ -179,7 +210,7 @@ int main() {
         delete b->getCollisionShape();
         delete b;
     }
-    if (header[6]) {
+    if (header[6] & 1) {
         world.removeRigidBody(&ground);
         broad.getOverlappingPairCache()->setOverlapFilterCallback(nullptr);
     }

@@ -1,6 +1,6 @@
 import {$,$$,esc,ic,ib,btn,note,seg,select,field,toggle,modal,notice,S,output,pick,store} from './common.js';
 import * as monet from './monet.js';
-import {profile,profileName,profiles} from './performance.js';
+import {profile,profileName,profiles,frameCaps} from './performance.js';
 import {stage} from './scene.js';
 
 let tab='palette';
@@ -58,11 +58,12 @@ function colorSection(){
 }
 function performanceSection(){
     const c=S.cfg,p=profile(),d=S.device||{};
+    const noAA=p==='skeleton'||p==='lite';
     const ram=d.ram?Math.round(d.ram/1024)+' GB 内存':'Windows x64';
     const hint={
         auto:'均衡预览，贴图按数量分配尺寸，先显示模型和动作。',
         lite:'贴图最长边 384 像素，画布最高 1×，减少动画和模糊效果。',
-        quality:'贴图最长边 1024 像素，画布最高 2×，播放时保持清晰度。',
+        quality:'贴图最长边 1024 像素，基础像素密度最高 2×，播放时保持清晰度。',
         skeleton:'跳过网格和贴图，用关节检查动作与取景。材质页另用流畅模式。'
     }[p];
     const msg=S.noGL?'WebGL 2 暂不可用，正在使用骨架。可继续编辑和导出。':hint;
@@ -71,10 +72,11 @@ function performanceSection(){
       <h3>${c.performance==='auto'?'自动 · ':''}${profileName(p)}预览</h3><p>${esc(msg)}</p></div>
       <div class="device-info"><strong>${esc(ram)}</strong><small>${d.cores||navigator.hardwareConcurrency||'—'} 个逻辑处理器</small></div></div>
       ${choices('quality',profiles,c.performance,'quality-options')}
-      <div class="grid2">${select('cfg.frameCap','预览帧率上限',c.frameCap,[[30,'30 帧 / 秒'],[24,'24 帧 / 秒'],[15,'15 帧 / 秒']],'只限制画面刷新，播放时长和 VMD 时间轴不变。')}
-      ${select('cfg.sharp','均衡预览像素密度',c.sharp,[[1,'流畅 · 1×'],[1.5,'均衡 · 1.5×'],[2,'精细 · 2×']],'自动选择均衡时生效，最高为屏幕像素密度。',p==='auto'?'':'disabled')}</div>
+      <div class="grid2">${select('cfg.frameCap','预览帧率上限',c.frameCap,frameCaps.map(n=>[n,n+' 帧 / 秒']),'60 / 120 帧可预览帧间姿势。实际帧率受屏幕和性能限制，VMD 仍为 30 帧 / 秒。')}
+      ${select('cfg.sharp','均衡预览像素密度',c.sharp,[[1,'流畅 · 1×'],[1.5,'均衡 · 1.5×'],[2,'精细 · 2×']],'均衡档下生效，超采样前最高为屏幕像素密度。',p==='auto'?'':'disabled')}</div>
+      ${select('cfg.antialias','模型抗锯齿',c.antialias,[['auto','自动'],['msaa','硬件 · MSAA'],['super','高清 · MSAA + 超采样'],['off','关闭']],noAA?'流畅和骨架档自动关闭。切换到均衡或精细档后恢复。':'自动优先用硬件，缺少 MSAA 时尝试超采样。高清档每边最多放大 2 倍，更耗显存。',noAA?'disabled':'')}
       ${toggle('cfg.adaptive','播放时自动调整分辨率',c.adaptive,'均衡和流畅模式下，卡顿时降低负载，暂停后恢复清晰度。',false,['auto','lite'].includes(p)?'':'disabled')}
-      ${toggle('cfg.mmdLook','MMD 风格光照',c.mmdLook!==false,'使用 Toon 色阶、描边和 VMD 灯光。流畅档省略描边，关闭可恢复柔光。')+toggle('cfg.selfShadow','角色自阴影',c.selfShadow!==false,'按材质投影，跟随 VMD 自阴影开关。需开启 MMD 风格光照并使用均衡或精细档。')+toggle('cfg.monitor','显示播放帧率',c.monitor,'预览右下角显示实际刷新帧率，暂停时显示画布尺寸。')}
+      ${toggle('cfg.mmdLook','MMD 风格光照',c.mmdLook!==false,'使用 Toon 色阶、描边和 VMD 灯光。流畅档省略描边，关闭可恢复柔光。')+toggle('cfg.selfShadow','角色自阴影',c.selfShadow!==false,'按材质投影，跟随 VMD 自阴影开关。需开启 MMD 风格光照并使用均衡或精细档。')+toggle('cfg.monitor','显示播放帧率',c.monitor,'预览右下角显示实际帧率，暂停时显示画布尺寸。悬停可查看抗锯齿状态。')}
       <div class="perf-note">${ic('verified',20)}<span>所有档位只改变预览。导出都按原始模型、动作和镜头计算。</span></div>
     </div>`;
 }

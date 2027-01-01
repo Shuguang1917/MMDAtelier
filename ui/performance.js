@@ -1,5 +1,32 @@
 import {S,meta,clamp} from './common.js';
 
+export const frameCaps=[120,60,30,24,15];
+
+// Skip missed presentation slots. The source clock always uses 30 VMD frames/s.
+export class PreviewClock{
+    constructor(cap){
+        this.cap=frameCaps.includes(+cap)?+cap:30;
+        this.next=null;
+        this.lastTick=null;
+        this.refresh=60;
+    }
+    sample(t,source){
+        // An upper limit of 120 on a 60 Hz display should not progressively
+        // halve the drawing resolution. Estimate available presentation slots
+        // from animation callbacks, independently of skipped source frames.
+        if(this.lastTick!==null){
+            const dt=t-this.lastTick;
+            if(dt>=4)this.refresh=Math.max(this.refresh,Math.round(1000/dt));
+        }
+        this.lastTick=t;
+        const step=1000/this.cap;
+        if(this.next!==null&&t+.45<this.next)return null;
+        this.next=this.next===null||t-this.next>=step?t+step:this.next+step;
+        const f=Math.max(0,source);
+        return this.cap>30?f:Math.floor(f+1e-6);
+    }
+}
+
 export const profiles=[
     ['auto','自动','auto_awesome','根据设备、模型和播放负载调整'],
     ['lite','流畅','speed','小贴图，降低像素密度与显存占用'],

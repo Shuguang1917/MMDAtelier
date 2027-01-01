@@ -81,12 +81,12 @@ try{
  await change('fit.from',32);await change('fit.to',115);await stable();
  check(S.p.fit.mode===2&&S.p.fit.kind==='both','adv settings');
  await exp('fitExport');
- await nav('timeline','#board');
+ await nav('timeline','#board');await cap('时间轴');
  await change('timeFile',S.p.paths.camera);await stable();
  await exp('exportSheet');
  await select('takeShot',1);await change('time.speed',1.25);await stable();
  await exp('writeTime');
- await nav('materials','#materials-table');
+ await nav('materials','#materials-table');await cap('材质分组');
  await change('allRows',true);
  await click('bulk');await change('groupName','自定义');await change('prefixText','车间');
  await click('applyBulk');await click('clearSelect');
@@ -100,7 +100,7 @@ try{
  await change('[data-key="mapGain"]',.82);await change('map.only',true);await exp('writeMap');
  await select('mapSide','blink');await exp('writeBlink');
  await nav('beat','#beat-list table');await exp('writeGrid');
- await nav('check','#diagnosis');await exp('writeCheck');
+ await nav('check','#diagnosis');await cap('工程体检');await exp('writeCheck');
  await nav('fit','#viewport canvas');
  const p=await import('./project.js');
  const m=await call('find',{motion:S.p.paths.motion,defaults:false});

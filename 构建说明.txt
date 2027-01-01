@@ -1,4 +1,4 @@
-﻿MMD 工坊 · 1.2.0 源码及离线构建
+﻿MMD 工坊 · 1.2.1 源码及离线构建
 
 环境
   64 位 Windows 10 / 11，.NET Framework 4.8 的 C# 编译器与 WebView2 Runtime。
@@ -18,10 +18,19 @@
 
   .\tests\desktop.ps1 -Test 'monet.js'
   .\tests\desktop.ps1 -Test 'physics.js'
+  .\tests\desktop.ps1 -Test 'antialias.js'
 
   上述完整三维测试需要 WebGL 2 和交互式 Windows 桌面。该命令创建独立的 build\qa-随机编号 目录。
   测试版只处理原创示例，将日志、窗口截图和导出写进测试目录。AtelierQA.exe 仅用于本地测试。
   正式版不包含测试脚本加载、调试或截图接口，发布 ZIP 也不含测试主程序。
+
+可选的 Lumi 建模流程
+  build\demo.py 用随附 Python 在当前目录重建 sample 下的两套模型、贴图、动作与镜头。运行前备份自行修改的示例。
+  .\build\runtime314\python.exe -B -I -X utf8 .\build\demo.py
+  另装 Blender 4.2 后，在根目录执行以下命令。第一条生成 build\qa-lumi-blend\Lumi.blend，第二条独立打开并验证。
+  blender -b --factory-startup --python-exit-code 1 -P build/lumi_blend.py
+  blender -b --factory-startup --python-exit-code 1 -P build/lumi_blend.py -- --verify
+  Blender 版保留 FK、材质、权重和表情，不重建 MMD 物理或 IK 解算。
 
 无 WebGL 回退测试
   在一个新开的 PowerShell 窗口单独运行这两行，完成后关闭该窗口。

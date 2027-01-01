@@ -6,13 +6,13 @@ import hashlib, shutil, zipfile, os, re, argparse, json
 from html.parser import HTMLParser
 
 ROOT=Path(__file__).resolve().parents[1]
-TAG="MMDAtelier-1.2.0"
+TAG="MMDAtelier-1.2.1"
 BIN=TAG+"-Win64"
 SRC=TAG+"-Source"
 SDK=['Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll']
 SAMPLE=['Focus.vmd','Step.vmd','Lumi.pmx','Lumi_Ref.pmx','Lumi_shell.png','Lumi_coat.png']
 DOCS=['使用说明.html','先读我.txt','实测报告.txt']
-ICE=['镜头适配','构图巡检','分屏对比','智能精简','参考角色','材质分组','贴图整理','时间轴','工程体检','轨道映射','节拍标记','动态主题','预览性能','骨架模式']
+ICE=['镜头适配','构图巡检','分屏对比','智能精简','参考角色','材质分组','贴图整理','时间轴','工程体检','轨道映射','节拍标记','动态主题','预览性能','骨架模式','Lumi','Lumi特写']
 RUNTIME=ROOT/'build'/'runtime314'
 def hash_file(f):
     h=hashlib.sha256()
@@ -54,9 +54,9 @@ def common(root,source=False):
     if source:
         put('ui/mark.svg',docroot/'ui/mark.svg')
         copytree(root,'app',['*.cs','*.ico','*.manifest'])
-        for name in [*SDK,'compile.ps1','package.py','runtime.py','demo.py','extract_monet.py']:
+        for name in [*SDK,'compile.ps1','package.py','runtime.py','demo.py','lumi_blend.py','extract_monet.py']:
             put('build/'+name,root/'build'/name)
-        for name in ['regress.py','desktop.ps1','desktop.js','monet.js','no-gl.js','physics.js']:
+        for name in ['regress.py','desktop.ps1','desktop.js','monet.js','no-gl.js','physics.js','antialias.js']:
             put('tests/'+name,root/'tests'/name)
         put('构建说明.txt' if (ROOT/'构建说明.txt').is_file() else 'docs/构建说明.txt',root/'构建说明.txt')
         if (ROOT/'README.md').is_file():put('README.md',root/'README.md')

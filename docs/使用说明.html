@@ -37,7 +37,7 @@ section:target h2{color:var(--brand)}footer{padding:22px 30px;display:flex;justi
 <div class="layout">
 <aside>
 <a class="logo" href="#top"><img src="ui/mark.svg" alt="">MMD 工坊</a>
-<small>使用说明　1.2.0 · Win64</small>
+<small>使用说明　1.2.1 · Win64</small>
 <nav aria-label="目录">
 <a href="#start"><span>01</span>第一次换角色</a>
 <a href="#fit"><span>02</span>镜头构图</a>
@@ -124,7 +124,7 @@ section:target h2{color:var(--brand)}footer{padding:22px 30px;display:flex;justi
 <section id="physics">
 <h2><b>04　进阶</b>检查头发、衣摆和配饰</h2>
 <p>导入角色动作后，打开「镜头适配 → 高级 → 物理预览」。勾选 Bullet 2.75，等待出现模拟频率和骨骼数量。切到「适配后」或「对比」右侧查看。只载入动作时也能用默认取景查看。</p>
-<p>建议先用 60 Hz。快速试片可选 30 Hz，细看高速运动可试 120 Hz。预热会重复第 0 帧 0 至 60 次，不占动作时长。重力默认为 9.8，地面在 Y = 0。倒拖时间轴会复用预计算的姿势。</p>
+<p>新版保留锁轴约束，限制高刚度弹簧的单步回弹。极轻的饰件仍可能抖动。30 Hz 档遇到小刚体时会自动分两步计算。建议先用 60 Hz。快速试片可选 30 Hz，细看高速运动可试 120 Hz。预热会重复第 0 帧 0 至 60 次，不占动作时长。重力默认为 9.8，地面在 Y = 0。倒拖时间轴会复用预计算的姿势。</p>
 <p>每段最多 3601 帧、512 个刚体、1024 个关节，刚体数与帧数的乘积不得超过 50 万。支持弹簧六自由度关节。骨架模式、超时或超出预算时会跳过物理，可先裁切动作。此功能默认关闭，导出不会写入模拟轨道。</p>
 <p>仅动作与联动导出会检查腕捩、手捩的固定轴。符合条件的冲突会烘焙到相邻骨骼。目标名称可写入 VMD 时同步更新副本的角色标记。手指动作保留，实际接触位置仍需复查。</p>
 </section>
@@ -238,7 +238,8 @@ section:target h2{color:var(--brand)}footer{padding:22px 30px;display:flex;justi
 <figure><a href="images/骨架模式.png"><img src="images/骨架模式.png" alt="用骨架观察动作和参考角色构图"></a><figcaption>骨架中的头部圆形和躯干轮廓仅作为位置提示。</figcaption></figure>
 <ul>
 <li>打开「显示播放帧率」后，播放时看刷新帧率，暂停时看画布尺寸。均衡和流畅模式可在播放变慢时降低画布分辨率，暂停后恢复。</li>
-<li>仍然卡顿，可以把显示帧率上限从 30 改为 24 或 15。播放跟随时间或已启用的项目音频，跳过部分画面刷新，时间轴和镜头导出仍按每秒 30 帧计算。</li>
+<li>「模型抗锯齿」默认自动，优先使用硬件 MSAA，无法使用时尝试超采样。高清档每边最高放大 2 倍，受画布大小和显存预算限制。流畅和骨架档自动跳过。把鼠标停在预览右下角查看实际采样。</li>
+<li>在「设置 → 预览性能 → 预览帧率上限」选择 60 或 120 帧 / 秒可显示帧间姿势。实际帧率受屏幕刷新率、WebView2 和设备性能限制，物理采样率单独设置。默认 30 帧，卡顿时可以改为 24 或 15。播放跟随时间或已启用的项目音频，跳过部分画面刷新，时间轴和镜头导出仍按每秒 30 帧计算。</li>
 <li>普通镜头的整体距离和垂直偏移可以在拖动过程中即时预览，松手后更新完整计算。涉及区间、分镜修正或智能精简时，需要重新核对关键帧。</li>
 <li>预览支持常用的乘算和加算球面贴图。部分 Toon、附加 UV、特殊变形、物理与 MME 效果需要回到 MMD 复查。</li>
 </ul>
@@ -253,7 +254,7 @@ section:target h2{color:var(--brand)}footer{padding:22px 30px;display:flex;justi
 <details open><summary>原素材有没有被替换</summary><p>工坊导出会新建副本。只有主动保存已经打开的 .mmda 项目时才更新该项目。旧版独立工具可继续保留。这里仅处理制作素材，不包含视频编码器，也不需要注册插件。</p></details>
 <details open><summary>如何迁移或移除</summary><p>复制整个程序目录即可迁移。个人预设和草稿保留在原电脑。移除时先备份项目、参考库与个人数据，关闭程序后移走程序目录和快捷方式。不要误删素材或导出目录。</p></details>
 </section>
-<footer><a href="#top">返回顶部 ↑</a><small>MMD 工坊 1.2.0　·　离线图文指南　·　<a href="实测报告.txt">查看本机测试说明</a></small></footer>
+<footer><a href="#top">返回顶部 ↑</a><small>MMD 工坊 1.2.1　·　离线图文指南　·　<a href="实测报告.txt">查看本机测试说明</a></small></footer>
 </main></div>
 </body>
 </html>
