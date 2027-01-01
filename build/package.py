@@ -35,6 +35,8 @@ def copytree(root,folder,patterns):
             if f.is_file() and '__pycache__' not in f.parts:
                 put(f,root/f.relative_to(ROOT))
 def common(root,source=False):
+    for name in ('LICENSE','LICENSE-NOTICE.md'):
+        put(name,root/name)
     copytree(root,'core',['*.py'])
     put('core/physics275.exe',root/'core'/'physics275.exe')
     if source:

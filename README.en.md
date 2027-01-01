@@ -6,6 +6,7 @@
 <p align="center"><strong>Keep the eyes in frame when you change characters.</strong></p>
 <p align="center">
   <a href="https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/MMDAtelier-1.2.1-Win64.zip"><img alt="Download for Windows x64" src="https://img.shields.io/badge/Windows_x64-Download_v1.2.1-00786F?style=for-the-badge"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-346794?style=for-the-badge"></a>
   <a href="https://github.com/Shuguang1917/MMDAtelier/releases/tag/v1.2.1"><img alt="Release notes" src="https://img.shields.io/badge/v1.2.1-Release_notes-37465A?style=for-the-badge"></a>
 </p>
 <p align="center"><a href="https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/MMDAtelier-1.2.1-Win64.zip">Portable ZIP</a> · <a href="https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/SHA256.txt">SHA-256</a> · <a href="docs/实测报告.txt">Test notes (Chinese)</a> · <a href="https://github.com/Shuguang1917/MMDAtelier/issues">Issues</a></p>
@@ -106,5 +107,9 @@ Close the app before building the test host and running the desktop preview suit
 </details>
 
 For bug reports, include the version, GPU, preview settings, frame number and steps to reproduce. Hide personal paths and share only assets you have permission to publish.
+
+## License
+
+MMD Atelier’s original code and documentation text are available under the [MIT License](LICENSE). You may use, modify and redistribute them commercially. Keep the copyright and permission notices in copies or substantial portions. See the [scope of the licence](LICENSE-NOTICE.md) and [third-party notices](licences/第三方说明.txt) for the Lumi assets, artwork and bundled components.
 
 Independent, unofficial project. The AI-generated [Hatsune Miku artwork](docs/promo/) is promotional. No Hatsune Miku model, MMD executable or video encoder is included.

@@ -6,6 +6,7 @@
 <p align="center"><strong>换了角色，也能留住原镜头里的眼神。</strong></p>
 <p align="center">
   <a href="https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/MMDAtelier-1.2.1-Win64.zip"><img alt="Download for Windows x64" src="https://img.shields.io/badge/Windows_x64-Download_v1.2.1-00786F?style=for-the-badge"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-346794?style=for-the-badge"></a>
   <a href="https://github.com/Shuguang1917/MMDAtelier/releases/tag/v1.2.1"><img alt="Release notes" src="https://img.shields.io/badge/v1.2.1-Release_notes-37465A?style=for-the-badge"></a>
 </p>
 <p align="center"><a href="https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/MMDAtelier-1.2.1-Win64.zip">下载便携版</a> · <a href="https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.1/SHA256.txt">SHA-256</a> · <a href="docs/实测报告.txt">实测记录</a> · <a href="https://github.com/Shuguang1917/MMDAtelier/issues">反馈问题</a></p>
@@ -106,5 +107,9 @@ Lumi 是为工坊制作的原创角色。侧马尾用两段骨骼驱动，眨眼
 </details>
 
 反馈时请附版本、显卡、预览档位、问题帧号和复现步骤。请遮住本机路径，只分享有权公开的素材。
+
+## 许可证
+
+工坊的原创代码和文档文字采用 [MIT 许可证](LICENSE)，允许商用、修改和再分发。分发副本或实质性部分时请保留版权和许可声明。Lumi 模型、美术素材与第三方组件的范围见[授权说明](LICENSE-NOTICE.md)和[第三方声明](licences/第三方说明.txt)。
 
 独立非官方项目。[初音未来主题插画](docs/promo/)由 AI 生成，仅用于宣传。软件未附带初音未来模型、MMD 本体或视频编码器。
