@@ -39,7 +39,7 @@ class BinaryTests(unittest.TestCase):
     def test_01_sample_pmx(self):
         for key in ('source','target'):
             m=pmxio.load(DEMO_FILES[key])
-            self.assertEqual(len(m.items),13);self.assertEqual(len(m.bones),20)
+            self.assertEqual(len(m.items),24);self.assertEqual(len(m.bones),61)
             self.assertEqual(m.rewrite(),m.data)
             buf=m.checked(['【名称】'+r.name+'···' for r in m.items],['a.png','b.bmp'])
             self.assertEqual(pmxio.Model(buf).rewrite([r.name for r in m.items],m.textures),m.data)
@@ -205,7 +205,7 @@ class AssetTests(unittest.TestCase):
         out=assets.bundle(r);self.assertEqual(out['converted'],2)
         model=file(out,'.pmx');check=assets.texture_scan(dict(path=model))
         self.assertTrue(all(z['width']==64 and z['status']=='ok' for z in check['rows']))
-        self.assertEqual(assets.texture_scan(dict(path=p))['rows'][0]['width'],128)
+        self.assertEqual(assets.texture_scan(dict(path=p))['rows'][0]['width'],1024)
         original=pmxio.load(p)
         self.assertEqual(pmxio.load(model).rewrite(textures=original.textures),original.data)
     def test_26_repair(self):
@@ -385,7 +385,7 @@ class PerformanceTests(unittest.TestCase):
         wire=json.loads((HOME/'preview'/meta['model']).read_text('utf8'))
         self.assertTrue(wire['wire'])
         self.assertEqual(wire['nv'],0);self.assertFalse(wire['file'])
-        self.assertEqual(len(wire['bones']),20);self.assertFalse(wire['mats'])
+        self.assertEqual(len(wire['bones']),61);self.assertFalse(wire['mats'])
         self.assertTrue(wire['colors'])
         self.assertEqual(meta['after'],preview.render(dict(a,quality='quality'))['after'])
 
@@ -477,6 +477,229 @@ class PerformanceTests(unittest.TestCase):
         self.assertEqual(info['lost'],1)
         self.assertEqual(assets.thumbs(dict(path=str(pmx),ids=[0]))['0'],'')
 
+
+    def test_51_hand_guard(self):
+        arm=np.zeros((3,3))
+        points=np.array([[[-1.,-.4,-.62],[-1.,-.3,-.32]]]*3)
+        points[1,:,2]*=-1
+        points[2,:,2]-=1
+        zeros=lambda u,*args:(np.zeros(len(u)),None)
+        d,b,a=engine.guard_hand(arm,points,np.array([[-.1,-1.,0]]*3),
+            np.array([[[1.,-.2,0.]]]*3),np.array([[0.,0.,0.,1.]]*3),
+            1.,([-1.,0.],[.5,.5]),0.,22,zeros)
+        self.assertLess(a[0],b[0])
+        self.assertTrue(np.all(b[1:]==0))
+        self.assertLessEqual(max(np.linalg.norm(d,axis=1)),math.radians(22)+1e-8)
+        self.assertLessEqual(max(np.linalg.norm(arm,axis=1)),math.radians(22)+1e-8)
+
+
+
+    def test_52_fixed_twist(self):
+        from types import SimpleNamespace
+        names=['右ひじ','右手捩','右手首']
+        model=SimpleNamespace(bones=[[k,i-1,-i,0.,0.,0] for i,k in enumerate(names)],
+                              grants=[],fixed_axes={1:[-1.,0.,0.]})
+        a=np.zeros(3,engine.bone)
+        a['f0']=[engine.encode(k) for k in names]
+        a['f3']=engine.turn(np.array([[0.,.3,0.],[.9,0.,0.],[0.,0.,.4]]))
+        self.assertIs(engine.bake_twist(a,model,[]),a)
+        model.fixed_axes[1]=[0.,1.,0.]
+        b=engine.bake_twist(a,model,[])
+        np.testing.assert_allclose(b['f3'][1],[0.,0.,0.,1.])
+        def palm(x):
+            e,j,w=x['f3']
+            return engine.mul(engine.mul(e,j),w)
+        np.testing.assert_allclose(palm(a),palm(b),atol=1e-6)
+        self.assertIs(engine.bake_twist(b,model,[]),b)
+
+
+class PreviewPhysicsTests(unittest.TestCase):
+    def test_53_sparse_twist_both_sides(self):
+        from types import SimpleNamespace
+        for side in '左右':
+            names=[side+k for k in ('腕','腕捩','ひじ','手捩','手首')]
+            sign=1 if side=='左' else -1
+            rig=SimpleNamespace(bones=[[k,i-1,sign*i,0.,0.,0] for i,k in enumerate(names)],
+                                grants=[],fixed_axes={1:[0.,1.,0.],3:[0.,0.,1.]})
+            a=np.zeros(10,engine.bone)
+            a['f0']=[engine.encode(k) for k in names for _ in range(2)]
+            a['f1']=[0,12]*5
+            a['f3'][:,3]=1
+            a['f3'][1::2]=engine.turn(np.array([[.2,0.,.2],[.84,.1,0.],[0.,.5,.2],[-1.,0.,.1],[.3,.1,.4]]))
+            a['f4'][:,:16]=[20]*8+[107]*8
+            logs=[]
+            out=engine.bake_twist(a,rig,logs)
+            self.assertEqual(len(logs),2)
+            self.assertEqual(len(out),65)
+            self.assertIs(engine.bake_twist(out,rig,[]),out)
+            def palm(rows):
+                q=np.array([0.,0.,0.,1.])
+                for name in names:
+                    keys=rows[rows['f0']==engine.encode(name)]
+                    q=engine.mul(q,engine.sample(keys,np.arange(13))[1])
+                return q
+            np.testing.assert_allclose(palm(a),palm(out),atol=2e-6)
+            for name in names[1::2]:
+                np.testing.assert_array_equal(out['f3'][out['f0']==engine.encode(name),:3],0)
+
+    def test_54_bullet_export_isolation(self):
+        import physics
+        args=dict(DEMO_FILES,params=dict(kind='both'))
+        plain=preview.render(args)
+        self.assertFalse(plain['error'])
+        clean=fit.export(args)
+        args['params'].update(physics=True,physicsSteps=2,physicsGravity=9.8,physicsWarmup=6,physicsFloor=True)
+        result=preview.render(args)
+        self.assertFalse(result['error'])
+        self.assertIn('60 Hz',result['stats']['log'][-1])
+        self.assertNotEqual(result['motion'],plain['motion'])
+        self.assertEqual(result['oldMotion'],plain['oldMotion'])
+        self.assertEqual(result['after'],plain['after'])
+        checked=fit.export(args)
+        for name in ['镜头.vmd','动作.vmd']:
+            self.assertEqual((Path(clean['folder'])/name).read_bytes(),(Path(checked['folder'])/name).read_bytes())
+        hits=physics.simulate.cache_info().hits
+        args['params']['zoom']=1.1
+        self.assertEqual(preview.render(args)['motion'],result['motion'])
+        self.assertEqual(physics.simulate.cache_info().hits,hits+1)
+        physics.simulate.cache_clear()
+        self.assertEqual(preview.render(args)['motion'],result['motion'])
+        wire=preview.render(dict(args,quality='skeleton'))
+        self.assertIn('骨架',wire['error'])
+        self.assertEqual(wire['motion'],plain['motion'])
+
+    def test_55_worker_validation_and_fallback(self):
+        import physics
+        from unittest.mock import patch
+        model=pmxio.load(DEMO_FILES['target'])
+        vmd=v.load(DEMO_FILES['motion'])
+        for options in [dict(steps=0),dict(steps=3),dict(steps=True),dict(warmup=-1),
+                        dict(warmup=61),dict(gravity=math.nan),dict(gravity=31),dict(floor='yes')]:
+            with self.assertRaises(ValueError):physics.simulate(model,vmd,**options)
+        long=vmd.copy()
+        long.bones['f1'][0]=3601
+        with self.assertRaisesRegex(ValueError,'预算'):physics.simulate(model,long)
+        args=dict(DEMO_FILES,params=dict(kind='both',physics=True))
+        for result in (OSError(),physics.subprocess.TimeoutExpired('physics',20)):
+            physics.simulate.cache_clear()
+            with patch.object(physics.subprocess,'run',side_effect=result):
+                failed=preview.render(args)
+                self.assertIn('物理预览已跳过',failed['error'])
+                expected=preview.render(dict(args,params=dict(kind='both')))
+                self.assertEqual(failed['motion'],expected['motion'])
+                self.assertEqual(failed['after'],expected['after'])
+        disabled=preview.render(dict(args,params=dict(kind='motion',physics=True,physicsWarmup=61)))
+        self.assertIn('预热',disabled['error'])
+
+    def test_56_pmx_edge_data(self):
+        model=pmxio.load(DEMO_FILES['target'])
+        factors=np.frombuffer(model.edge_scale(),'<f4')
+        self.assertEqual(len(factors),model.nv)
+        starts=np.frombuffer(model.vertex_offsets,'<u4')
+        for k in (0,1,len(starts)//2,len(starts)-1):
+            end=int(starts[k+1]) if k+1<len(starts) else model.face_at-4
+            self.assertEqual(factors[k],struct.unpack_from('<f',model.data,end-4)[0])
+        for profile in ['lite','auto','quality']:
+            path=preview.load_mesh(dict(DEMO_FILES,quality=profile))
+            meta=json.loads((HOME/'preview'/path).read_text('utf8'))
+            geom=(HOME/'preview'/meta['file']).read_bytes()
+            self.assertEqual(geom,model.mesh()+(b'' if profile=='lite' else model.edge_scale()))
+            self.assertTrue(all(len(m['shade'])==12 for m in meta['mats']))
+            self.assertEqual([m['shared'] for m in meta['mats']],model.shared_toon)
+
+    def test_57_ik_switch_and_post_grant(self):
+        from types import SimpleNamespace
+        from rigpose import Pose,constrained
+        bones=[['pivot',-1,0.,0.,0.],['tip',0,1.,0.,0.],['goal',-1,0.,1.,0.],
+               ['helper',-1,0.,0.,0.],['sleeve',3,1.,0.,0.],['offset',-1,0.,0.,0.]]
+        rig=SimpleNamespace(bones=bones,grants=[(3,0,1,256,1),(5,2,.5,512,2)],
+                            iks=[(2,1,5,2.,[(0,[])])])
+        doc=v.Vmd()
+        doc.arr[0]=np.zeros(1,v.bone)
+        doc.bones['f0'][0]=b'goal';doc.bones['f2'][0]=[0,1,0];doc.bones['f3'][0,3]=1
+        doc.iks=[(f,struct.pack('<BI20sB',1,1,b'goal',on)) for f,on in [(1,0),(2,1)]]
+        pose=Pose(rig,doc,[4,5],3)
+        np.testing.assert_allclose(pose.world(4)[0],[[0,1,0],[1,0,0],[0,1,0]],atol=1e-6)
+        np.testing.assert_allclose(pose.world(5)[0],[[0,.5,0]]*3,atol=1e-6)
+        q=engine.turn(np.array([[-1.1,0.,0.],[.5,0.,0.]]))
+        np.testing.assert_allclose(constrained(q,[-.8,0,0,-.02,0,0]),
+            engine.turn(np.array([[-.8,0.,0.],[-.02,0.,0.]])),atol=1e-7)
+
+    def test_58_physics_by_bone_id(self):
+        import physics
+        model=pmxio.Model(pmxio.load(DEMO_FILES['target']).data)
+        motion=v.load(DEMO_FILES['motion'])
+        base,n,_=physics.simulate(model,motion)
+        self.assertGreaterEqual(n,2)
+        ids={k for name,k in base.preview_ids.values()}
+        model.bones=[list(b) for b in model.bones]
+        for i in ids:model.bones[i][0]='长名称 / 髪の毛パーツＡ（同名）'
+        physics.simulate.cache_clear()
+        simulated,count,bad=physics.simulate(model,motion)
+        self.assertEqual((count,bad),(len(ids),0))
+        meta=json.loads((HOME/'preview'/preview.motion_data(simulated)).read_text('utf8'))
+        self.assertEqual({row[2] for row in meta['tracks'] if len(row)==3},ids)
+        self.assertTrue(all(row[0]==model.bones[row[2]][0] for row in meta['tracks'] if len(row)==3))
+        self.assertFalse(hasattr(motion,'preview_ids'))
+
+    def test_59_light_and_shadow_channels(self):
+        a=casecopy('灯光和自阴影')
+        camera=v.load(a['camera']).copy()
+        camera.arr[3]=np.zeros(3,v.LIGHT)
+        camera.arr[3]['f0']=[10,0,10]
+        camera.arr[3]['f1']=[[1,0,0],[0,1,0],[0,0,1]]
+        camera.arr[3]['f2'][:]=[-.5,-1,.5]
+        camera.arr[4]=np.zeros(0,v.SHADOW)
+        Path(a['camera']).write_bytes(camera.checked())
+        m=v.load(a['motion']).copy()
+        m.arr[4]=np.zeros(3,v.SHADOW)
+        m.arr[4]['f0']=[0,10,20];m.arr[4]['f1']=[1,0,2]
+        Path(a['motion']).write_bytes(m.checked())
+        r=preview.render(a)
+        self.assertFalse(r['error'])
+        def keys(name,width):
+            return np.fromfile(HOME/'preview'/r[name],dtype='<f4').reshape(-1,width)
+        np.testing.assert_allclose(keys('light',7),[[0,0,1,0,-.5,-1,.5],[10,0,0,1,-.5,-1,.5]])
+        np.testing.assert_allclose(keys('shadow',2),[[0,1],[10,0],[20,2]])
+        exported=v.load(file(fit.export(a),'.vmd'))
+        self.assertEqual(exported.arr[3].tobytes(),camera.arr[3].tobytes())
+
+    def test_60_frequency_and_warmup(self):
+        import physics
+        model=pmxio.load(DEMO_FILES['target'])
+        doc=v.load(DEMO_FILES['motion'])
+        motions=[]
+        for rate in (1,2,4):
+            out,n,bad=physics.simulate(model,doc,rate,0,9.8,False)
+            self.assertEqual(out.end,doc.end)
+            self.assertEqual(bad,0)
+            tracks=out.bones[-n*(doc.end+1):]
+            self.assertTrue(np.all(np.isfinite(tracks['f2'])))
+            np.testing.assert_allclose(np.linalg.norm(tracks['f3'],axis=1),1.,atol=1e-5)
+            motions.append(tracks.tobytes())
+        self.assertEqual(len(set(motions)),3)
+
+    def test_61_no_camera_physics(self):
+        args=dict(DEMO_FILES,camera='',params=dict(physics=True,kind='camera'))
+        r=preview.render(args)
+        self.assertFalse(r['error'])
+        self.assertIsNone(r['stats'])
+        self.assertIn('60 Hz',r['physicsInfo'])
+        self.assertNotEqual(r['oldMotion'],r['motion'])
+        with self.assertRaises(ValueError):fit.export(args)
+        args['params']['kind']='motion'
+        self.assertTrue(preview.render(args)['stats'])
+        self.assertTrue(file(fit.export(args),'.vmd').is_file())
+
+    def test_62_target_header(self):
+        a=casecopy('角色名兼容')
+        doc=v.load(a['motion']).copy()
+        doc.header=doc.header[:30]+v.fixed('source',20)
+        Path(a['motion']).write_bytes(doc.checked())
+        out=fit.retarget(dict(a,params=dict(kind='motion')))[2]
+        self.assertEqual(out.name,pmxio.load(a['target']).name)
+        self.assertEqual(v.load(a['motion']).name,'source')
+        self.assertEqual(fit.retarget(a)[2].name,'source')
 
 if __name__=='__main__':
     try:unittest.main(verbosity=2)

@@ -4,7 +4,7 @@ import copy, json
 import numpy as np
 from common import Output, bounded, safe_basename, table, check_path
 import pmxio, vmdio
-from engine import avoid, encode
+from engine import bake_twist, avoid, encode, chest_surface
 from framing import adapt, bake
 import composition
 
@@ -56,7 +56,17 @@ def _prepare(args):
     motion=None;original=None;after=None
     if args.get('motion'):
         motion=vmdio.load(args['motion'])
-        if use_motion:motion=motion.copy()
+        if use_motion:
+            motion=motion.copy()
+            # MMD checks the 20-byte CP932 field against the loaded PMX.
+            name=pmxio.load(target).name
+            try:
+                label=vmdio.fixed(name,20)
+                if vmdio.text(label)!=name:raise ValueError()
+            except ValueError:
+                warnings.append('目标名称无法无损写入 VMD 文件头，保留原标记。MMD 可能提示模型名不同。')
+            else:
+                motion.header=motion.header[:30]+label
         log.append('动作 '+str(args['motion']))
         original=motion.bones.copy() if use_motion else motion.bones
         if not len(original):raise ValueError("动作 VMD 不含骨骼帧")
@@ -75,9 +85,11 @@ def _prepare(args):
             if missing:log.append('目标骨骼不匹配，保留原轨道 '+ '、'.join(missing))
             if cfg.get('collision',True):
                 margin=number(cfg,'margin',0,-.15,.3,'避碰余量')
-                a=avoid(a,pos,pa,margin,log,number(cfg,'limit',22,1,60,'避碰角度'),number(cfg,'passes',12,1,40,'避碰迭代次数',True),cfg.get('refine',True))
-                warnings.append('手臂避碰是骨骼近似，衣物、手指和物理仍需复查。')
-            motion.arr[0]=a
+                surface=chest_surface(pmxio.load(target)) if cfg.get('hands',True) else None
+                if surface is None and cfg.get('hands',True):warnings.append('躯干采样不足，已跳过胸前手指检测。')
+                a=avoid(a,pos,pa,margin,log,number(cfg,'limit',22,1,60,'避碰角度'),number(cfg,'passes',12,1,40,'避碰迭代次数',True),cfg.get('refine',True),surface)
+                warnings.append('避碰计数仅指近似检测，手指间、衣物和物理仍需复查。')
+            motion.arr[0]=bake_twist(a,pmxio.load(target),log)
             log.append(f'水平倍率 {stride:g}，垂直倍率 {vertical:g}，中心偏移 {ground:g}')
         after=motion.bones
     elif use_cam and mode:warnings.append('未选择动作，按静态站姿估算。')
@@ -104,7 +116,7 @@ def _prepare(args):
     return (kind,mode,pos,pa,h,src,scale,leg,log,warnings,motion,after,camera,old,raw,c)
 
 # Retain only one immutable pre-adjustment pass. Export and audit never use this slot.
-_post={'zoom','dx','dy','dz','roll','fov','range','from','to','fade','shots','simplify','tolerance'}
+_post={'physics','physicsSteps','physicsWarmup','physicsGravity','physicsFloor','zoom','dx','dy','dz','roll','fov','range','from','to','fade','shots','simplify','tolerance'}
 _last_plan=None
 def _plan_key(args,cfg):
     stamps=[]
@@ -120,6 +132,7 @@ def _plan_key(args,cfg):
 def clear_plan():
     global _last_plan
     _last_plan=None
+    chest_surface.cache_clear()
 
 def retarget(args,reuse=False):
     global _last_plan

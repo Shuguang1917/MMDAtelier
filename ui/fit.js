@@ -5,7 +5,7 @@ import {cache,busy} from './common.js';
 import {stage} from './scene.js';
 import {renderOptions,setBudget} from './performance.js';
 import {auditDialog,shotList,shotEdit,applyShot} from './shots.js';
-let advanced=false,compare='after',expanded=false,orbit=false,playing=false,timer=0,frame=0,end=0,stats=null,request=0,current=0,keys=[],rate=1,viewObserver=null,stopDrag=null;
+let physicsInfo='',advanced=false,compare='after',expanded=false,orbit=false,playing=false,timer=0,frame=0,end=0,stats=null,request=0,current=0,keys=[],rate=1,viewObserver=null,stopDrag=null;
 const live=()=>current===S.serial&&S.page==='fit';
 let music=null,masterAudio=false,confirmed=null,dragging=null;
 function disconnectAudio(){
@@ -64,18 +64,25 @@ function controls(){
     const actionBase=motion?`${cam?'<hr>':''}${section('动作调整','directions_run')}
         ${slider('fit.stride','水平位移',a.stride,.1,3,.01,'×')+slider('fit.vertical','垂直位移',a.vertical,.1,3,.01,'×')}
         ${num('fit.ground','根骨高度偏移',a.ground,-200,200,.01)}
-        ${toggle('fit.collision','手臂避碰',a.collision,'估算肩宽与躯干范围，修正上臂。衣物和手指仍需复查。')}`:'';
+        ${toggle('fit.collision','手臂避碰',a.collision,'修正前臂与胸前手势，保留手指动作。')}`:'';
     const advancedAction=motion?`${cam?'<hr>':''}${section('手臂避碰','accessibility_new')}
-        ${toggle('fit.collision','自动修正上臂',a.collision)}
+        ${toggle('fit.collision','自动修正手臂',a.collision)}
         ${a.collision?`${slider('fit.margin','肩宽余量',a.margin,-.15,.3,.005,'×',3)}
             <div class="grid2">${num('fit.limit','最大角度 °',a.limit,1,60)+num('fit.passes','迭代次数',a.passes,1,40)}</div>
+            ${toggle('fit.hands','胸前手掌与手指避碰',a.hands!==false,'根据躯干表面估算手指位置，手势离身过远时可关闭。')}
             ${toggle('fit.refine','加强局部修正',a.refine,'对剩余的碰撞逐点修正，并向前后两帧平滑。')}
-            ${note('发生修正的上臂将按帧烘焙。贴脸或抱臂被推开时，请减小余量或关闭避碰。')}`:''}
+            ${note('修正的上臂和肘部将按帧烘焙。贴脸或抱臂被推开时，请减小余量或关闭避碰。')}`:''}
         <div class="grid2">${num('fit.stride','水平倍率',a.stride,.1,5,.01)+num('fit.vertical','垂直倍率',a.vertical,.1,5,.01)}</div>`:'';
+    const physics=S.p.paths.motion?`<hr>${section('物理预览','science')}
+        ${toggle('fit.physics','Bullet 2.75 · 实验性',a.physics,'只影响「适配后」画面。导出后由 MMD 重新计算物理。')}
+        ${a.physics?`${select('fit.physicsSteps','模拟频率',a.physicsSteps,[[1,'30 Hz · 快速'],[2,'60 Hz · 均衡'],[4,'120 Hz · 精细']],'频率只影响物理计算。动作时间轴仍为 30 帧/秒。')}
+        <div class="grid2">${num('fit.physicsWarmup','预热帧数',a.physicsWarmup,0,60)+num('fit.physicsGravity','重力',a.physicsGravity,0,30,.1)}</div>
+        ${toggle('fit.physicsFloor','地面碰撞',a.physicsFloor,'在 Y = 0 放置水平地面。')}
+        ${note('先用第 0 帧预热，再连续计算整段。最多 3601 帧，复杂模型可先在时间轴截取片段。')}`:''}`:'';
     $('#params').innerHTML=`<div class="panel-head"><h2>适配参数</h2><div class="row gap4">${seg('modeTab',advanced?'adv':'simple',[['simple','基础'],['adv','高级']],'small')}${ib('myPresets','bookmarks','我的适配预设','','small')+ib('resetFit','restart_alt','恢复默认参数并清空本项目分镜微调 · 可撤销','','small')}</div></div>
         <div class="panel-body stack fit-fields"><div class="field"><span>导出内容</span>${group}</div>
         ${references}
-        ${advanced?advancedCam+advancedAction:cameraBase+actionBase}
+        ${advanced?advancedCam+advancedAction+physics:cameraBase+actionBase}
         <div id="fit-detail"></div>
         </div>
         <div class="panel-foot">${ib('selectOut','folder_open','输出位置 · '+output())}${btn('fitExport','导出'+kindLabels[a.kind]+(a.kind==='both'?'':' VMD'),'file_export','primary large')}</div>`;
@@ -88,8 +95,8 @@ function updateStats(){
         <div class="between"><small>腿长比例</small><span>${fmt(stats.leg)}×</span></div>
         ${stats.keys?`<div class="between"><small>导出镜头关键帧</small><span>${fmt(stats.keys)}</span></div>`:''}</div>
         ${stats.reduced?note('已从 '+fmt(stats.reduced.dense)+' 帧精简到 '+fmt(stats.reduced.keys)+' 帧。预览回读最大误差指标 '+fmt(stats.reduced.error)+'%。','purple','compress'):''}
-        ${stats.log.filter(t=>t.includes('代理碰撞帧')||t.startsWith('复查 ')).map(t=>note(t,t.startsWith('复查 ')?'warn':'purple','accessibility_new')).join('')}
-        ${(stats.notes||[]).map(t=>note(t,'warn','info')).join('')}</div>`:note('请加入目标模型和对应 VMD。参考模型与动作有助于提升近景构图精度。');
+        ${stats.log.filter(t=>t.startsWith('Bullet ')||t.includes('固定轴不兼容')||t.includes('代理碰撞帧')||t.startsWith('复查 ')).map(t=>note(t,t.startsWith('复查 ')?'warn':'purple','accessibility_new')).join('')}
+        ${(stats.notes||[]).map(t=>note(t,'warn','info')).join('')}</div>`:physicsInfo?note(physicsInfo+'。可加入相机镜头，或改为「仅动作」导出。','purple','science'):note('请加入目标模型和对应 VMD。参考模型与动作有助于提升近景构图精度。');
     $('#fit-summary').innerHTML=stats?`${pill('比例 '+fmt(stats.scale)+'×','purple','straighten')}${stats.keys?pill(fmt(stats.keys)+' 关键帧','','key_visualizer'):''}${stats.sourceShots.length?btn('shots',fmt(stats.sourceShots.length)+' 段分镜','movie_filter','text sm'):''}`:'';
 }
 function sceneMarkup(){
@@ -244,7 +251,7 @@ async function redraw(temp=null){
     const args={...S.payload(),...renderOptions()};if(temp)Object.assign(args.params,temp);
     if(!args.target){
         $('#scene-loading').hidden=true;
-        stage.clear();message();end=0;stats=null;tracks();seek(0);updateStats();
+        stage.clear();message();end=0;stats=null;physicsInfo='';tracks();seek(0);updateStats();
         $('#stage .empty')?.remove();
         $('#stage').insertAdjacentHTML('beforeend',empty('view_in_ar','添加目标角色','拖入 PMX、动作和镜头，开始校准构图。',btn('pick','选择模型','add','primary','','target')+btn('sample','打开示例','toys','ghost')));
         return;
@@ -265,7 +272,7 @@ async function redraw(temp=null){
             notice('模型超出三维预览预算，已切换为骨架。','warn');
         }
         if(!check())return;
-        stats=data.stats;updateStats();
+        stats=data.stats;physicsInfo=data.physicsInfo||'';updateStats();
         stage.pixel=S.cfg.sharp;stage.static=false;
         stage.mount($('#viewport'),orbit,args.quality);
         const ok=await stage.load(data);if(!ok||!check())return;
@@ -281,7 +288,7 @@ async function redraw(temp=null){
         else message();
     }catch(e){
         if(!check())return;
-        if(!data){stats=null;updateStats()}
+        if(!data){stats=null;physicsInfo='';updateStats()}
         confirmed=dragging=stage.liveShift=null;
         stage.clear();message('预览受限 · '+e.message+'。仍可尝试直接导出。',true);end=0;tracks();
     }finally{if(check())$('#scene-loading').hidden=true}
@@ -299,7 +306,7 @@ function schedule(temp,ms=120){
 }
 const quick=k=>/^fit\.(zoom|dx|dy|dz|fov|roll|fade|from|to)$/.test(k)&&!S.p.fit.simplify;
 export async function mount(page,serial){
-    current=serial;frame=S.p.view.frame||0;stats=null;end=0;orbit=false;
+    current=serial;frame=S.p.view.frame||0;stats=null;physicsInfo='';end=0;orbit=false;
     $('#main').innerHTML=`<div class="heading"><div class="min0"><h1>镜头适配</h1><div id="fit-summary" class="row"></div></div>
         <div class="row">${S.models()}${btn('audit','构图巡检','troubleshoot','tonal', '按帧对照参考角色与目标的构图')}${btn('batch','批量适配','layers','outline','','fit')}</div></div>
         <div class="split"><div id="fit-left">${sceneMarkup()}<section id="asset-panel" class="card">
@@ -384,7 +391,7 @@ export function change(k,v){
     if(k.startsWith('view.')){fitArea();seek(frame);if(k==='view.aspect')redraw();return}
     if(!k.startsWith('fit.'))return;
     dragging=null;
-    if(['fit.mode','fit.collision','fit.range','fit.simplify'].includes(k)){
+    if(['fit.mode','fit.collision','fit.range','fit.simplify','fit.physics'].includes(k)){
         const y=$('.panel-body').scrollTop;controls();$('.panel-body').scrollTop=y;
     }
     schedule(null,quick(k)?8:55);

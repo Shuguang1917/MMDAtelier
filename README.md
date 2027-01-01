@@ -6,7 +6,7 @@
 
 **给新角色换上原来的镜头。** 换了身高或头身比不同的 PMX 模型，原本的面部特写可能只剩半张脸。MMD 工坊能根据参考角色和动作调整相机位置与距离，让你在同一帧对比构图，再导出可继续编辑的镜头 VMD。
 
-**[下载 Windows x64 便携版](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.1.1/MMDAtelier-1.1.1-Win64.zip)** · [v1.1.1 发布说明](https://github.com/Shuguang1917/MMDAtelier/releases/tag/v1.1.1) · [SHA-256](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.1.1/SHA256.txt) · [反馈问题](https://github.com/Shuguang1917/MMDAtelier/issues)
+**[下载 Windows x64 便携版](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.0/MMDAtelier-1.2.0-Win64.zip)** · [v1.2.0 发布说明](https://github.com/Shuguang1917/MMDAtelier/releases/tag/v1.2.0) · [SHA-256](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.0/SHA256.txt) · [反馈问题](https://github.com/Shuguang1917/MMDAtelier/issues)
 
 适用于 Windows 10 / 11 x64，界面为简体中文。需要 .NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。完整解压后运行 `MMDAtelier.exe`，保留旁边的目录和 DLL。无需单独安装 Python。当前程序未做代码签名。
 
@@ -39,9 +39,13 @@
 
 ## 文档与构建
 
-**v1.1.1** 修复了带 IK 辅助骨骼的模型在预览中上臂与袖口错位的问题。该修复不改写原模型或动作文件。
+## 1.2.0 的预览与导出
 
-按 `F1` 打开图文说明，或解压后在浏览器中打开[使用说明.html](docs/使用说明.html)。另见 [1.1.0 性能测试与限制](docs/实测报告.txt)和[离线源码包](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.1.1/MMDAtelier-1.1.1-Source.zip)。
+- **设置 → 预览性能** 可切换 MMD 风格光照与自阴影。支持 PMX 色阶、球面贴图和描边，跟随 VMD 灯光颜色、方向与自阴影开关。流畅档省略描边和自阴影。
+- **镜头适配 → 高级 → 物理预览** 可启用 Bullet 2.75。默认关闭。建议先用 60 Hz、预热 6 帧、重力 9.8。打开「对比」看适配后头发和衣摆的变化。模拟结果只用于预览，导出后由 MMD 重新计算。
+- **仅动作 / 联动导出** 会检查上臂和前臂扭转骨的固定轴冲突。符合条件时逐帧转移旋转，保留手指轨道。请在 MMD 复查贴脸、抱臂等姿势。
+
+按 `F1` 打开图文说明，或解压后在浏览器中打开[使用说明.html](docs/使用说明.html)。另见 [实测结果与限制](docs/实测报告.txt)和[离线源码包](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.0/MMDAtelier-1.2.0-Source.zip)。
 
 <details>
 <summary>从源码编译、运行测试与配置模型库</summary>

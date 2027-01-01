@@ -65,7 +65,7 @@ function go(page){
 const guide=[
     ['镜头适配','在项目素材中加入目标 PMX、镜头 VMD，尽量提供原角色与动作。点参考模型旁的搜索图标，可从动作的 VMD 文件头读取名称，在本机匹配或导入参考。没有原角色时，参考值使用「頭」骨的 Y 坐标，单位为 MMD 坐标。'],
     ['构图与导出','先试智能关键帧。点击构图巡检，定位偏差大的帧，试用逐帧补偿或单独微调该段。书签可保存适配预设。导入 WAV 后可主动开启音乐跟随。选择「对比」查看同一角色前后构图，选「原角色」查看原角色和目标的同帧对照，拖动分割线。逐帧模式可平滑构图补偿，适合长镜头。想减少帧点可在高级模式开启智能精简。高级模式可限定区间和边界过渡。切换至相机模式载入镜头.vmd，角色动作请选中目标模型载入。'],
-    ['动作与避碰','动作联动会调整中心和足 IK 等位移。避碰按肩宽估计头、躯干与手臂，修正过的上臂会烘焙为逐帧记录。贴脸、抱臂、衣发和物理碰撞需在 MMD 复查。3D 预览用于校构图，不模拟 MME 或刚体物理。'],
+    ['动作与避碰','动作联动会调整中心和足 IK 等位移。避碰按肩宽估计头、躯干与手臂，修正过的上臂会烘焙为逐帧记录。贴脸、抱臂、衣发和物理碰撞需在 MMD 复查。在「镜头适配 → 高级」可开启 Bullet 2.75 物理预览。效果以 MMD 为准，工坊不加载 MME。'],
     ['时间轴与分镜','支持联动处理动作、镜头与等速 WAV，也能将眨眼、口型等表情合并到已有动作。只裁切原始关键帧，不会在区间边界补帧。选择要保留的轨道，其他轨道从导出副本移除。重叠时可以停止或指定记录。镜像交换日文左右名称并翻转有关坐标。切镜检测是启发式估计。'],
     ['材质分组与贴图','本地词典按原名、英文名和贴图名推断，可多选统一改组。分组作为名称前缀写入，不调整材质绘制顺序。仅重命名的副本与原文件共用贴图。整理贴图可按文件名查找、按内容去重、按最长边缩放并导出独立模型目录。'],
     ['轨道映射与表情','只改已选轨道，不会自动丢弃陌生名称。VMD 使用 CP932 编码，骨骼与表情名不超过 15 字节。生成眨眼或音量口型时，请先确认模型的表情名，并避免与现有表情冲突。'],
@@ -119,7 +119,7 @@ async function action(a,v,el,e){
     }
     if(a==='close'){close();return}
     if(a==='go'){close();go(v);return}
-    if(a==='menu'){S.cfg.wide=!S.cfg.wide;configRefresh();if(innerWidth<1210)project.projectDialog();return}
+    if(a==='menu'){if(innerWidth<1210){document.documentElement.toggleAttribute('data-drawer');return}S.cfg.wide=!S.cfg.wide;configRefresh();return}
     if(await prefs.handle(a,v,configRefresh))return;
     if(a==='help'){help();return}
     if(a==='manual'){await native('manual');return}
@@ -148,6 +148,7 @@ function binding(key,v,el,e,commit){
         configRefresh();
         if(prop==='zoom')native('zoom',{value:+v}).catch(fail);
         if(prop==='sharp'&&['fit','materials'].includes(S.page))go(S.page);
+        if(prop==='mmdLook'||prop==='selfShadow')return prefs.change(key,v);
         if(prop==='monitor')return prefs.change(key,v);
         return;
     }
@@ -249,3 +250,8 @@ async function init(){
     else go(draft?.page&&Object.hasOwn(registry,draft.page)?draft.page:'fit');
 }
 init().catch(e=>{$('#main').innerHTML=`<div class="card pad">${note('启动失败 · '+e.message,'bad','error')}</div>`;fail(e)});
+
+function closeDrawer(){document.documentElement.removeAttribute('data-drawer')}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="menu"]'))closeDrawer()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+window.addEventListener('resize',closeDrawer);

@@ -6,7 +6,7 @@
 
 **Keep the framing when you switch characters.** A close-up that worked for one PMX model can cut off another character’s face. MMD Atelier adjusts camera position and distance using a reference model and motion. Compare the two shots at the same frame, then export an editable camera VMD for MikuMikuDance.
 
-**[Download for Windows x64](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.1.1/MMDAtelier-1.1.1-Win64.zip)** · [v1.1.1 release](https://github.com/Shuguang1917/MMDAtelier/releases/tag/v1.1.1) · [SHA-256](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.1.1/SHA256.txt) · [Report an issue](https://github.com/Shuguang1917/MMDAtelier/issues)
+**[Download for Windows x64](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.0/MMDAtelier-1.2.0-Win64.zip)** · [v1.2.0 release](https://github.com/Shuguang1917/MMDAtelier/releases/tag/v1.2.0) · [SHA-256](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.0/SHA256.txt) · [Report an issue](https://github.com/Shuguang1917/MMDAtelier/issues)
 
 Windows 10 or 11 x64, .NET Framework 4.8 and Microsoft Edge WebView2 Runtime are required. Extract the entire ZIP and run `MMDAtelier.exe`. Keep the folders and DLLs alongside it. Python is bundled. The executable is unsigned. **The app interface is in Simplified Chinese**, so this guide includes the labels you will see.
 
@@ -39,9 +39,13 @@ Press `Ctrl + S` to save an `.mmda` project. It references local files by path. 
 
 ## Documentation and builds
 
-**v1.1.1** fixes preview misalignment between upper arms and sleeves on models with IK helper bones. The fix leaves the source model and motion untouched.
+## Preview and export in 1.2.0
 
-Press `F1` or open the [illustrated Chinese manual](docs/使用说明.html) locally after extraction. See also the [v1.1.0 performance report](docs/实测报告.txt) and [offline source bundle](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.1.1/MMDAtelier-1.1.1-Source.zip).
+- Open **设置 → 预览性能** for MMD-style lighting and self-shadow controls. The viewport reads PMX toon ramps, sphere maps and outlines, plus VMD light colors, directions and shadow switches. Lite skips outlines and self-shadows.
+- Choose **镜头适配 → 高级 → 物理预览** for the optional Bullet 2.75 preview. Start at 60 Hz with six warm-up frames and gravity 9.8. Use Compare to inspect hair and accessories on the adjusted side. MMD simulates physics again at playback. The preview adds no physics keys to exports.
+- Motion and paired exports detect incompatible fixed axes on upper-arm and forearm twist bones. Eligible chains are baked per frame while retaining finger tracks. Review contact poses in MMD.
+
+Press `F1` or open the [illustrated Chinese manual](docs/使用说明.html) locally after extraction. See also the [test report](docs/实测报告.txt) and [offline source bundle](https://github.com/Shuguang1917/MMDAtelier/releases/download/v1.2.0/MMDAtelier-1.2.0-Source.zip).
 
 <details>
 <summary>Build, test and configure the model library</summary>

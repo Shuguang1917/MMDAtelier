@@ -17,8 +17,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("MMD 工坊")]
 [assembly:AssemblyProduct("MMD Atelier")]
 [assembly:AssemblyDescription("MMD 镜头、动作与模型工作台")]
-[assembly:AssemblyVersion("1.1.1.0")]
-[assembly:AssemblyFileVersion("1.1.1.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
+[assembly:AssemblyFileVersion("1.2.0.0")]
 
 namespace MMDAtelier {
  internal sealed partial class Studio : Form {

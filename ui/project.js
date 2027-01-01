@@ -5,7 +5,7 @@ export function defaults(){
         name:'未命名项目',demo:false,models:[],paths:{target:'',source:'',motion:'',camera:'',audio:''},
         fit:{kind:'camera',mode:1,mix:1,focus:'auto',zoom:1,dx:0,dy:0,dz:0,roll:0,fov:0,smooth:2,range:false,from:0,to:240,fade:3,
             shots:[],lock:0,lockMax:.12,simplify:false,tolerance:.5,
-            stride:1,vertical:1,ground:0,collision:true,refine:true,limit:22,passes:12,margin:0,ref:15.5},
+            stride:1,vertical:1,ground:0,physics:false,physicsSteps:2,physicsWarmup:6,physicsGravity:9.8,physicsFloor:true,collision:true,hands:true,refine:true,limit:22,passes:12,margin:0,ref:15.5},
         time:{start:0,end:'',offset:0,speed:1,zero:true,mirror:false,gain:1,clamp:true,conflict:'last',threshold:1,tracks:['bone','morph','camera','light','shadow','ik'],path:'',paired:false,cutAudio:false},
         overlay:{extra:'',offset:0,gain:1,policy:'extra'},
         material:{tag:true,prefix:'',bundle:false},

@@ -197,7 +197,21 @@ dialog::backdrop,#task,#drag{background:var(--scrim);backdrop-filter:blur(4px);a
 .toast button{font-weight:640;color:#d2c3ff;padding:5px;border-radius:12px}
 .toast button:hover{background:#ffffff18}
 @media(min-width:1210px){
-[data-wide=true]{--side:197px}
+:root[data-wide=true]{--side:197px}
+:root[data-wide=true] #shell{transition:none}
+}
+@media(min-width:741px) and (max-width:1209px){
+:root[data-drawer] #rail{position:fixed;inset:var(--bar) auto 0 0;width:197px;z-index:40;background:var(--bg);box-shadow:6px 10px 22px #0002}
+:root[data-drawer] #main{grid-column:2}
+}
+@media(min-width:741px){
+[data-drawer] #rail{padding-inline:13px}
+[data-drawer] .nav{flex-direction:row;justify-content:flex-start;min-height:52px;gap:13px;padding:0 16px;border-radius:32px;font-size:14px}
+[data-drawer] .nav span{width:30px;background:none}
+[data-drawer] .nav:hover{background:var(--active)}
+[data-drawer] .nav.selected{background:var(--tint)}
+}
+@media(min-width:1210px){
 [data-wide=true] #rail{padding-inline:13px}
 [data-wide=true] .nav{flex-direction:row;justify-content:flex-start;min-height:52px;gap:13px;padding:0 16px;border-radius:32px;font-size:14px}
 [data-wide=true] .nav span{width:30px;background:none}

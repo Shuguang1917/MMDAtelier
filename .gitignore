@@ -1,6 +1,7 @@
 /*.exe
 /*.dll
 /build/qa*/
+/build/bullet275/
 /build/release/
 __pycache__/
 *.pyc

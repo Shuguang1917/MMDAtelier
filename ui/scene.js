@@ -4,6 +4,7 @@ import {cache,clamp,call,S} from './common.js';
 import {actorReady} from './monet.js';
 import {JointView} from './wire.js';
 import {FrameBudget,profile,profileName} from './performance.js';
+import {Sun,lighting,outlineMaterial,SelfShadow,setShadowFlags} from './mmd.js';
 
 const v3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const unitQ=new T.Quaternion(),tmpQ=new T.Quaternion(),tmpV=v3();
@@ -17,7 +18,7 @@ function cubic(t,p,q){return 3*t*(1-t)*((1-t)*p+t*q)+t*t*t}
 function ease(t,x,y,z,w){
     if(t<.00001||t>.99999||x===y&&z===w)return t;
     let lo=0,hi=1,f=0;
-    for(let i=0;i<12;i++){f=(lo+hi)*.5;if(cubic(f,x,z)<t)lo=f;else hi=f}
+    for(let i=0;i<13;i++){f=(lo+hi)*.5;if(cubic(f,x,z)<t)lo=f;else hi=f}
     return cubic(f,y,w);
 }
 function at(a,t,stride,lo=0,hi=a.length/stride){
@@ -56,8 +57,8 @@ async function motion(name,scene){
     const meta=await read(name,true),a=await read(meta.file);
     let start=0;
     const tracks=[];
-    for(const [key,n] of meta.tracks){
-        const bone=scene.lookup.get(key);
+    for(const [key,n,id] of meta.tracks){
+        const bone=Number.isInteger(id)?scene.bones[id]:scene.lookup.get(key);
         if(bone)tracks.push({bone,start,end:start+n});
         start+=n;
     }
@@ -90,25 +91,9 @@ function createTex(name,lite){
         },undefined,()=>resolve(null));
     });
 }
-// PMX sphere coordinates use the posed normal in camera space. Images use a
-// top-left origin, just like the ordinary PMX texture maps above.
-function sphereMap(mat,tex,mode){
-    const blend=mode===1?'outgoingLight *= mix(vec3(1.0), pmxSphere.rgb, pmxSphere.a);':
-                         'outgoingLight += pmxSphere.rgb * pmxSphere.a;';
-    mat.customProgramCacheKey=()=>'pmx-sphere-'+mode;
-    mat.onBeforeCompile=shader=>{
-        shader.uniforms.uPmxSphere={value:tex};
-        shader.fragmentShader='uniform sampler2D uPmxSphere;\n'+shader.fragmentShader.replace('#include <envmap_fragment>',`
-           vec2 pmxUv = clamp(vec2(0.5) + normal.xy * vec2(0.5, -0.5), 0.001, 0.999);
-           vec4 pmxSphere = texture2D(uPmxSphere, pmxUv);
-           ${blend}
-        `);
-    };
-    mat.needsUpdate=true;
-}
 class Actor{
     constructor(data,raw,offsets){
-        this.data=data;this.raw=raw;
+        this.data=data;this.raw=raw;this.sun=new Sun();this.shadowRevision=0;
         const geo=this.geo=new T.BufferGeometry();
         let height=Number(data.head)*1.18||16;
         if(!data.wire){
@@ -119,7 +104,9 @@ class Actor{
         const pos=new Float32Array(data.nv*3);
         for(let i=0;i<data.nv;i++)for(let j=0;j<3;j++)pos[i*3+j]=raw[i*16+j];
         geo.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));
-        geo.setIndex(new T.BufferAttribute(new Uint32Array(raw.buffer,data.nv*64),1));
+        geo.setIndex(new T.BufferAttribute(new Uint32Array(raw.buffer,data.nv*64,data.indices),1));
+        const edgeAt=data.nv*16+data.indices;
+        if(raw.length>=edgeAt+data.nv)geo.setAttribute('pmEdge',new T.BufferAttribute(raw.subarray(edgeAt,edgeAt+data.nv),1));
         geo.computeBoundingBox();
         height=geo.boundingBox.max.y-geo.boundingBox.min.y;
         }
@@ -130,12 +117,13 @@ class Actor{
             const color=new T.Color().setRGB(...m.c.slice(0,3));
             const mat=new T.MeshPhongMaterial({color,opacity:clamp(m.c[3],0,1),side:m.f&1?T.DoubleSide:T.FrontSide,
                 transparent:m.c[3]<.999,alphaTest:.04,shininess:data.lumi?36:12,specular:data.lumi?0x232238:0x101010});
-            if(data.lumi&&[3,7,12].includes(i))mat.emissive.copy(color).multiplyScalar(.55);
-            mat.userData={original:mat.emissive.clone(),alpha:mat.opacity};
+            if(data.lumi)color.convertSRGBToLinear();
+            mat.userData={sun:this.sun,base:color.clone(),original:mat.emissive.clone(),alpha:mat.opacity};
             return mat;
         });
         const mesh=this.object=new T.SkinnedMesh(geo,this.materials);
         mesh.frustumCulled=false;
+        setShadowFlags(mesh,data.mats);
         this.bones=data.bones.map(([name,p,x,y,z])=>{
             const b=new T.Bone();b.name=name;b.position.set(x,y,-z);return b;
         });
@@ -152,7 +140,7 @@ class Actor{
         this.skeleton=new T.Skeleton(this.bones);
         mesh.bind(this.skeleton);
         const ok=id=>id>=0&&id<this.bones.length;
-        this.grants=data.grants.filter(([id,src,ratio,flags])=>ok(id)&&ok(src)&&Math.abs(ratio)<10&&(flags&256)).sort((a,b)=>a[4]-b[4]);
+        this.grants=data.grants.filter(([id,src,ratio,flags])=>ok(id)&&ok(src)&&Math.abs(ratio)<10&&(flags&768)).sort((a,b)=>a[4]-b[4]);
         this.iks=data.ik.filter(([i,e,n,a,links])=>ok(i)&&ok(e)&&links.length<=24&&links.every(([id])=>ok(id))).slice(0,64).map(([target,effector,n,maxAngle,links])=>({
             target,effector,iteration:clamp(n,1,12),maxAngle,
             links:links.map(([index,limits])=>{
@@ -192,7 +180,7 @@ class Actor{
     async maps(refresh){
         const d=this.data,names=new Map(),byName=new Map();
         for(const [i,m] of d.mats.entries()){
-            for(const [file,tid,sphere] of [[m.tex,m.tid,false],[m.sphere,m.sid,true]]){
+            for(const [file,tid,sphere] of [[m.tex,m.tid,false],[m.sphere,m.sid,true],[m.toon,m.toonId,2]]){
                 if(!file)continue;
                 if(!names.has(file)){names.set(file,{tex:file,tid,n:0});byName.set(file,[])}
                 names.get(file).n+=m.n;
@@ -210,8 +198,11 @@ class Actor{
             this.textures.set(m.tex,tex);
             for(const [i,sphere] of byName.get(m.tex)){
                 const mat=this.materials[i];
-                if(sphere){sphereMap(mat,tex,d.mats[i].env);continue}
-                mat.map=tex;
+                if(sphere){
+                    mat.userData[sphere===2?'ramp':'sphere']=tex;
+                    lighting(mat,d.mats[i],this.classic);continue
+                }
+                mat.map=tex;this.shadowRevision++;
                 if(tex.userData.blend){mat.transparent=true;mat.depthWrite=false}
                 mat.alphaTest=tex.userData.alpha ? .23 : .035;mat.needsUpdate=true;
             }
@@ -232,9 +223,26 @@ class Actor{
             if(!this.dead)refresh(true);
         }
     }
+    setLook(classic){
+        if(this.classic===classic)return;
+        this.classic=classic;
+        this.materials.forEach((mat,i)=>lighting(mat,this.data.mats[i],classic));
+        if(classic&&!this.lite&&!this.edges&&this.geo.getAttribute("pmEdge")){
+            this.edges=this.data.mats.map(outlineMaterial);
+            this.outline=new T.SkinnedMesh(this.geo,this.edges);
+            this.outline.bind(this.skeleton,this.object.bindMatrix);
+            this.outline.frustumCulled=false;this.outline.renderOrder=1;
+            this.object.add(this.outline);
+            this.edges.forEach((e,i)=>e.visible=e.userData.draw&&this.materials[i].visible);
+        }
+        if(this.outline)this.outline.visible=classic;
+    }
     highlight(id,solo=false){
         for(const [i,mat] of this.materials.entries()){
-            mat.visible=id==null||i===id||!solo;
+            const visible=id==null||i===id||!solo;
+            if(mat.visible!==visible)this.shadowRevision++;
+            mat.visible=visible;
+            if(this.edges)this.edges[i].visible=mat.visible&&this.edges[i].userData.draw;
             mat.emissive.copy(mat.userData.original);
             if(i===id&&!solo)mat.emissive.add(new T.Color(0x763fd0).multiplyScalar(.45));
         }
@@ -279,10 +287,16 @@ class Actor{
             pos.needsUpdate=true;
         }
     }
+    grant([i,src,amount,flags]){
+        const b=this.bones[i],source=this.bones[src];
+        if(flags&256)b.quaternion.multiply(tmpQ.identity().slerp(source.quaternion,amount));
+        if(flags&512)b.position.addScaledVector(tmpV.copy(source.position).sub(source.userData.base),amount);
+        return b;
+    }
     update(m,t){
         this.object.visible=!m||!!scalar(m.show,t,1);
         if(this.poseMotion===m&&(this.poseFrame===t||!m))return;
-        this.poseMotion=m;this.poseFrame=t;
+        this.poseMotion=m;this.poseFrame=t;this.shadowRevision++;
         // Untouched accessory and hair bones keep their local bind matrix.
         // Direct animation, grant and IK links are the only mutable joints.
         if(this.poseBindings!==m||!this.animated){
@@ -299,24 +313,18 @@ class Actor{
         }
         if(m){
             for(const ch of m.tracks)pose(m.a,ch.start,ch.end,t,ch.bone);
-            for(const [i,src,amount] of this.preGrants){
-                this.bones[i].quaternion.multiply(tmpQ.identity().slerp(this.bones[src].quaternion,amount));
-            }
+            for(const grant of this.preGrants)this.grant(grant);
         }
         this.object.updateMatrixWorld(true);
         if(m&&this.solver)for(const ik of this.iks){
             if(scalar(m.ik.get(this.bones[ik.target].name),t,1))this.solver.updateOne(ik);
-            for(const [i,src,amount] of ik.grants){
-                const b=this.bones[i];
-                b.quaternion.multiply(tmpQ.identity().slerp(this.bones[src].quaternion,amount));
-                b.updateMatrixWorld(true);
-            }
+            for(const grant of ik.grants)this.grant(grant).updateMatrixWorld(true);
         }
         if(!this.wire&&(this.touched.size||m?.morph?.length))this.expressions(m?.morph||[],t);
     }
     dispose(){
         this.dead=true;this.poseMotion=this.poseBindings=null;
-        this.geo.dispose();this.skeleton.dispose();
+        this.edges?.forEach(e=>e.dispose());this.geo.dispose();this.skeleton.dispose();
         for(const mat of this.materials)mat.dispose();
         for(const t of this.textures.values())t.dispose();
     }
@@ -330,7 +338,7 @@ class Stage{
             const lamp=new T.DirectionalLight(color,value);lamp.position.set(x,y,z);this.scene.add(lamp)
         };
         light(4,7,6,1.83,0xfff7f2);light(-4,3,3,.64,0xebf1ff);light(-3,5,-6,1.65,0xe0d9ff);
-        this.plane=shadePlane();this.scene.add(this.plane);
+        this.shadows=new SelfShadow(this.scene);this.plane=shadePlane();this.scene.add(this.plane);
         this.aspect=16/9;this.compare='after';this.split=.5;this.frame=0;this.revision=0;this.refTicket=0;
         this.reset();this.pixel=1.5;this.budget=new FrameBudget();
         this.observer=new ResizeObserver(()=>this.requestDraw());
@@ -354,7 +362,7 @@ class Stage{
                     if(this.target&&!this.wire)S.refresh();
                 });
                 this.renderer.domElement.addEventListener('webglcontextrestored',()=>{
-                    S.noGL=false;this.width=0;
+                    S.noGL=false;this.width=0;this.shadows.release();
                 });
             }catch{
                 S.noGL=true;
@@ -460,7 +468,8 @@ class Stage{
         this.dropReference();
         if(this.actor){this.scene.remove(this.actor.object);this.actor.dispose()}
         this.actor=null;actorReady(null);this.model=null;this.state=null;this.current=null;this.after=this.before=this.oldMotion=this.motion=null;
-        this.renderer?.renderLists.dispose();
+        this.lightKeys=this.shadowKeys=null;
+        this.shadows.release();this.renderer?.renderLists.dispose();
         if(this.renderer&&!S.noGL)this.renderer.clear();
         if(this.wire&&this.joints)this.joints.ctx.clearRect(0,0,this.joints.w,this.joints.h);
     }
@@ -483,8 +492,11 @@ class Stage{
         const om=state.motion===state.oldMotion?m:state.oldMotion&&old?.oldMotion===state.oldMotion&&this.oldMotion?this.oldMotion:motion(state.oldMotion,a);
         const originalCam=old?.before===state.before&&this.before?this.before:read(state.before);
         const adjusted=state.after===state.before?originalCam:old?.after===state.after&&this.after?this.after:read(state.after);
-        const [before,after,original,current]=await Promise.all([originalCam,adjusted,om,m]);
+        const light=old?.light===state.light?this.lightKeys:read(state.light);
+        const shadow=old?.shadow===state.shadow?this.shadowKeys:read(state.shadow);
+        const [before,after,original,current,lights,shadows]=await Promise.all([originalCam,adjusted,om,m,light,shadow]);
         if(!check())return false;
+        this.lightKeys=lights;this.shadowKeys=shadows;
         this.before=before;this.after=after;this.motion=current;this.oldMotion=original;this.state=state;
         a.highlight(null);
         this.indicate();
@@ -523,6 +535,11 @@ class Stage{
             this.joints.render(a,cam,this.clipLeft||0,this.clipRight??w);
             this.lastCamera=cam;return p;
         }
+        const classic=S.cfg.mmdLook!==false;
+        if(classic)a.sun.sample(a,this.lightKeys,this.lightKeys?at(this.lightKeys,t,7):null);
+        a.setLook(classic);
+        const shadowOn=!this.shadowKeys||t<this.shadowKeys[0]||this.shadowKeys[at(this.shadowKeys,t,2)[0]+1]!==0;
+        this.shadows.configure(this.renderer,a,this.quality,classic&&S.cfg.selfShadow!==false&&shadowOn);
         const root=a.lookup.get('センター');
         if(root){const xyz=tmpV.setFromMatrixPosition(root.matrixWorld);this.plane.position.set(xyz.x,.01,xyz.z)}
         else this.plane.position.set(0,.01,0);

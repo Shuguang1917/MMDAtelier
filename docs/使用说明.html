@@ -37,7 +37,7 @@ section:target h2{color:var(--brand)}footer{padding:22px 30px;display:flex;justi
 <div class="layout">
 <aside>
 <a class="logo" href="#top"><img src="ui/mark.svg" alt="">MMD 工坊</a>
-<small>使用说明　1.1.1 · Win64</small>
+<small>使用说明　1.2.0 · Win64</small>
 <nav aria-label="目录">
 <a href="#start"><span>01</span>第一次换角色</a>
 <a href="#fit"><span>02</span>镜头构图</a>
@@ -119,7 +119,14 @@ section:target h2{color:var(--brand)}footer{padding:22px 30px;display:flex;justi
 <tr><td>角度与迭代</td><td>默认最大 22°、12 次迭代。加强局部修正会处理剩余接触并向前后两帧平滑。受修正的上臂会转换成逐帧记录。</td></tr>
 </tbody></table>
 <p>检查报告按标准日文骨链估算肘到腕线段与头、躯干球体的碰撞。小于或等于肩宽 0.5% 的重叠不计入统计。缺骨时按提示跳过相应检查。逐帧与避碰的末帧上限为 60,000。</p>
-<div class="warn">碰撞计数为零仍有穿模可能。这里未做全模型网格求交、布料或刚体模拟。需要在 MMD 里看一遍衣袖、长发、裙摆、贴脸、脚底、道具和双人接触。多人共用镜头建议先选择主角适配。</div>
+<div class="warn">碰撞计数为零仍有穿模可能。避碰计数不包含布料、刚体或全模型网格求交。需要在 MMD 里看一遍衣袖、长发、裙摆、贴脸、脚底、道具和双人接触。多人共用镜头建议先选择主角适配。</div>
+</section>
+<section id="physics">
+<h2><b>04　进阶</b>检查头发、衣摆和配饰</h2>
+<p>导入角色动作后，打开「镜头适配 → 高级 → 物理预览」。勾选 Bullet 2.75，等待出现模拟频率和骨骼数量。切到「适配后」或「对比」右侧查看。只载入动作时也能用默认取景查看。</p>
+<p>建议先用 60 Hz。快速试片可选 30 Hz，细看高速运动可试 120 Hz。预热会重复第 0 帧 0 至 60 次，不占动作时长。重力默认为 9.8，地面在 Y = 0。倒拖时间轴会复用预计算的姿势。</p>
+<p>每段最多 3601 帧、512 个刚体、1024 个关节，刚体数与帧数的乘积不得超过 50 万。支持弹簧六自由度关节。骨架模式、超时或超出预算时会跳过物理，可先裁切动作。此功能默认关闭，导出不会写入模拟轨道。</p>
+<p>仅动作与联动导出会检查腕捩、手捩的固定轴。符合条件的冲突会烘焙到相邻骨骼。目标名称可写入 VMD 时同步更新副本的角色标记。手指动作保留，实际接触位置仍需复查。</p>
 </section>
 <section id="time">
 <h2><b>05　时间轴</b>整理片段与切镜</h2>
@@ -220,7 +227,7 @@ section:target h2{color:var(--brand)}footer{padding:22px 30px;display:flex;justi
 </section>
 <section id="perf">
 <h2><b>13　预览性能</b>先校构图，再看材质</h2>
-<p>点预览画面右下角的档位标签，或选择「设置 → 预览性能」。推荐先用自动。载入大模型时，先显示网格和动作，右下角提示贴图进度。进度消失后再检查发色、服装和透明材质。</p>
+<p>点预览画面右下角的档位标签，或选择「设置 → 预览性能」。推荐先用自动。MMD 风格光照读取 Toon、球面贴图、材质描边及 VMD 灯光。共享 Toon 为近似色阶。自阴影开关跟随 VMD，模式及范围为近似实现。流畅档省略描边和自阴影。载入大模型时，先显示网格和动作，右下角提示贴图进度。进度消失后再检查发色、服装和透明材质。</p>
 <figure><a href="images/预览性能.png"><img src="images/预览性能.png" alt="预览性能选择、刷新上限和自适应分辨率开关"></a></figure>
 <table><thead><tr><th>选择</th><th>适用场景</th></tr></thead><tbody>
 <tr><td>自动</td><td>根据启动时检测到的处理器、内存和目标模型复杂度，选择均衡、流畅或骨架。均衡模式默认最高 1.5×，可以手动调节。</td></tr>
@@ -246,7 +253,7 @@ section:target h2{color:var(--brand)}footer{padding:22px 30px;display:flex;justi
 <details open><summary>原素材有没有被替换</summary><p>工坊导出会新建副本。只有主动保存已经打开的 .mmda 项目时才更新该项目。旧版独立工具可继续保留。这里仅处理制作素材，不包含视频编码器，也不需要注册插件。</p></details>
 <details open><summary>如何迁移或移除</summary><p>复制整个程序目录即可迁移。个人预设和草稿保留在原电脑。移除时先备份项目、参考库与个人数据，关闭程序后移走程序目录和快捷方式。不要误删素材或导出目录。</p></details>
 </section>
-<footer><a href="#top">返回顶部 ↑</a><small>MMD 工坊 1.1.1　·　离线图文指南　·　<a href="实测报告.txt">查看本机测试说明</a></small></footer>
+<footer><a href="#top">返回顶部 ↑</a><small>MMD 工坊 1.2.0　·　离线图文指南　·　<a href="实测报告.txt">查看本机测试说明</a></small></footer>
 </main></div>
 </body>
 </html>

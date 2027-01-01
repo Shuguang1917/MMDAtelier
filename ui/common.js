@@ -43,7 +43,7 @@ export const meta=k=>S.meta[S.p.paths[k]]?.info;
 export const has=k=>Boolean(S.p.paths[k]&&!S.meta[S.p.paths[k]]?.error);
 export const S={
     boot:null,page:'fit',p:{},cfg:{theme:'auto',accent:'violet',zoom:1,wide:false,reduce:false,autoSource:false,roots:true,library:'',resume:true,output:'',sharp:1.5,
-        performance:'auto',adaptive:true,frameCap:30,monitor:false,
+        performance:'auto',adaptive:true,frameCap:30,monitor:false,mmdLook:true,selfShadow:true,
         colorSource:'model',seed:'#7456D3',colorStyle:'tonal',strongContrast:false,
         imageSeeds:[],favorites:[]},
     meta:Object.create(null),focus:null,serial:0,history:[],recent:[],rules:{},project:'',undo:[],redo:[],task:false,

@@ -74,7 +74,7 @@ function performanceSection(){
       <div class="grid2">${select('cfg.frameCap','预览帧率上限',c.frameCap,[[30,'30 帧 / 秒'],[24,'24 帧 / 秒'],[15,'15 帧 / 秒']],'只限制画面刷新，播放时长和 VMD 时间轴不变。')}
       ${select('cfg.sharp','均衡预览像素密度',c.sharp,[[1,'流畅 · 1×'],[1.5,'均衡 · 1.5×'],[2,'精细 · 2×']],'自动选择均衡时生效，最高为屏幕像素密度。',p==='auto'?'':'disabled')}</div>
       ${toggle('cfg.adaptive','播放时自动调整分辨率',c.adaptive,'均衡和流畅模式下，卡顿时降低负载，暂停后恢复清晰度。',false,['auto','lite'].includes(p)?'':'disabled')}
-      ${toggle('cfg.monitor','显示播放帧率',c.monitor,'预览右下角显示实际刷新帧率，暂停时显示画布尺寸。')}
+      ${toggle('cfg.mmdLook','MMD 风格光照',c.mmdLook!==false,'使用 Toon 色阶、描边和 VMD 灯光。流畅档省略描边，关闭可恢复柔光。')+toggle('cfg.selfShadow','角色自阴影',c.selfShadow!==false,'按材质投影，跟随 VMD 自阴影开关。需开启 MMD 风格光照并使用均衡或精细档。')+toggle('cfg.monitor','显示播放帧率',c.monitor,'预览右下角显示实际刷新帧率，暂停时显示画布尺寸。')}
       <div class="perf-note">${ic('verified',20)}<span>所有档位只改变预览。导出都按原始模型、动作和镜头计算。</span></div>
     </div>`;
 }
@@ -157,6 +157,7 @@ export async function handle(a,v,refresh){
 }
 export async function change(k,v){
     if(k==='customColor'){await monet.lock(v);if(view())open('palette');return true}
+    if(k==='cfg.mmdLook'||k==='cfg.selfShadow'){if(stage.actor)stage.draw();return true}
     if(k==='cfg.monitor'){stage.indicate();return true}
     return false;
 }

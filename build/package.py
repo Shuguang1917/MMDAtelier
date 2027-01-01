@@ -6,7 +6,7 @@ import hashlib, shutil, zipfile, os, re, argparse, json
 from html.parser import HTMLParser
 
 ROOT=Path(__file__).resolve().parents[1]
-TAG="MMDAtelier-1.1.1"
+TAG="MMDAtelier-1.2.0"
 BIN=TAG+"-Win64"
 SRC=TAG+"-Source"
 SDK=['Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll']
@@ -36,6 +36,9 @@ def copytree(root,folder,patterns):
                 put(f,root/f.relative_to(ROOT))
 def common(root,source=False):
     copytree(root,'core',['*.py'])
+    put('core/physics275.exe',root/'core'/'physics275.exe')
+    if source:
+        for name in ['physics275.cpp','physics275.ps1']:put('build/'+name,root/'build'/name)
     copytree(root,'ui',['*.html','*.js','*.css','*.svg','vendor/*.woff2','vendor/*.js','vendor/monet/**/*.js'])
     copytree(root,'licences',['*.txt'])
     for name in SAMPLE:put('sample/'+name,root/'sample'/name)
@@ -53,7 +56,7 @@ def common(root,source=False):
         copytree(root,'app',['*.cs','*.ico','*.manifest'])
         for name in [*SDK,'compile.ps1','package.py','runtime.py','demo.py','extract_monet.py']:
             put('build/'+name,root/'build'/name)
-        for name in ['regress.py','desktop.ps1','desktop.js','monet.js','no-gl.js']:
+        for name in ['regress.py','desktop.ps1','desktop.js','monet.js','no-gl.js','physics.js']:
             put('tests/'+name,root/'tests'/name)
         put('构建说明.txt' if (ROOT/'构建说明.txt').is_file() else 'docs/构建说明.txt',root/'构建说明.txt')
         if (ROOT/'README.md').is_file():put('README.md',root/'README.md')

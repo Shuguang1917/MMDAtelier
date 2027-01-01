@@ -1,4 +1,4 @@
-﻿MMD 工坊 · 1.1.1 源码及离线构建
+﻿MMD 工坊 · 1.2.0 源码及离线构建
 
 环境
   64 位 Windows 10 / 11，.NET Framework 4.8 的 C# 编译器与 WebView2 Runtime。
@@ -17,6 +17,7 @@
   .\tests\desktop.ps1
 
   .\tests\desktop.ps1 -Test 'monet.js'
+  .\tests\desktop.ps1 -Test 'physics.js'
 
   上述完整三维测试需要 WebGL 2 和交互式 Windows 桌面。该命令创建独立的 build\qa-随机编号 目录。
   测试版只处理原创示例，将日志、窗口截图和导出写进测试目录。AtelierQA.exe 仅用于本地测试。
@@ -27,6 +28,13 @@
   $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--disable-gpu --disable-webgl --disable-webgl2'
   .\tests\desktop.ps1 -Test 'no-gl.js'
   这项测试只为当前测试进程及其子进程禁用加速，核对骨架对比、镜头导出与材质表。
+
+重建可选的物理进程
+  已提供 core\physics275.exe，普通编译无需重新构建。
+  从 licences\第三方说明.txt 的上游地址获取原始 bullet-2.75.zip，将其保存为 build\bullet275\archive.zip。
+  使用 Zig 0.13.0，在源码根目录执行
+  .\build\physics275.ps1 -Zig 'C:\zig\zig.exe'
+  请将路径替换为实际位置。脚本先校验 SHA-256，在独立目录应用 Win64 对齐修补，再编译并更新物理进程。
 
 单独预览本机示例
   .\MMDAtelier.exe --example-light "D:\示例\镜头预览.mmda"

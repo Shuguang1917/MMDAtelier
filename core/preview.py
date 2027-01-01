@@ -3,7 +3,7 @@ import struct, math, json, time
 from functools import lru_cache
 from collections import OrderedDict
 import numpy as np
-import pmxio, vmdio, fit, assets
+import physics, pmxio, vmdio, fit, assets
 from common import CACHE, DEMO, check_path, fingerprint, below, digest
 
 def save(data,ext):
@@ -39,6 +39,7 @@ def _paths(p,stamp,period):
     model=pmxio.load(p)
     ids={r.tid for r in model.items if r.tex}
     ids.update(r.sphere for r in model.items if r.env in (1,2) and 0<=r.sphere<len(model.textures))
+    ids.update(r.toon for r in model.items if 0<=r.toon<len(model.textures))
     if len(ids)>512:raise ValueError("主贴图过多，请使用骨架预览")
     return tuple((i,assets.rel_path(p,model.textures[i])) for i in sorted(ids))
 
@@ -84,8 +85,13 @@ def mesh(p,sign,q='auto',defer=False):
     for tid,f,stamp in sign[1]:
         files[tid]=(assets.thumb_name if defer else assets.thumb)(f,limit) if stamp else ''
     mats=[dict(c=r.color,n=r.count,f=r.flags,tex=files.get(r.tid,''),name=r.name,tid=r.tid,
-               sphere=files.get(r.sphere,'') if r.env in (1,2) else '',sid=r.sphere,env=r.env) for r in m.items]
-    g=dict(**base,file=save(m.mesh(),'.bin'),nv=m.nv,mats=mats,
+               sphere=files.get(r.sphere,'') if r.env in (1,2) else '',sid=r.sphere,env=r.env,
+               shade=m.shading[j],shared=m.shared_toon[j],toon=files.get(r.toon,''),toonId=r.toon) for j,r in enumerate(m.items)]
+    # Edge factors share the geometry request. Lite previews need neither the
+    # buffer nor the second draw pass.
+    geom=m.mesh()
+    if q!='lite' and any(r.flags&16 for r in m.items):geom+=m.edge_scale()
+    g=dict(**base,file=save(geom,'.bin'),nv=m.nv,indices=m.index_count,mats=mats,
            morph=morphs(m),lost=sum(not t for t in files.values()),edge=limit,
            deferred=defer,path=str(p) if defer else '')
     return asjson(g)
@@ -123,6 +129,26 @@ def camdata(c):
     raw=vmdio.view(c)
     arr=np.column_stack([c['f0'],c['f1'],c['f2'],c['f3'],vmdio.angles(c),raw[:,60],raw[:,32:56]/127]).astype('<f4')
     return camera_blob(arr.tobytes())
+@lru_cache(maxsize=6)
+def environment(doc):
+    """Lighting keys can be saved separately from the camera records."""
+    def channel(a,fields):
+        if not len(a) or len(a)>300000:return None
+        a=a[np.argsort(a['f0'],kind='stable')]
+        # Last key wins for a duplicate frame, just as in the timeline.
+        a=a[np.r_[a['f0'][:-1]!=a['f0'][1:],True]]
+        data=np.column_stack([a[k] for k in fields]).astype('<f4')
+        return save(data.tobytes(),'.bin')
+    return channel(doc.arr[3],('f0','f1','f2')),channel(doc.arr[4],('f0','f1'))
+
+def surroundings(args):
+    light=shadow=None
+    for role in ('camera','motion'):
+        if args.get(role) and (not light or not shadow):
+            l,s=environment(vmdio.load(args[role]))
+            light=light or l;shadow=shadow or s
+    return dict(light=light,shadow=shadow)
+
 def motion_data(m):
     if m is None:return None
     a=m.bones
@@ -131,7 +157,8 @@ def motion_data(m):
     raw=np.column_stack([a['f1'],a['f2'],a['f3'],a['f4'][:,:16]/127]).astype('<f4')
     raw[:,3:6]*=-1
     names,counts=np.unique(a['f0'],return_counts=True)
-    tracks=[[vmdio.text(k),int(c)] for k,c in zip(names,counts)]
+    ids=getattr(m,'preview_ids',{})
+    tracks=[[ids[k][0],int(c),ids[k][1]] if k in ids else [vmdio.text(k),int(c)] for k,c in zip(names,counts)]
     morph={}
     for name,t,v in m.arr[1]:morph.setdefault(vmdio.text(name),[]).append([int(t),float(v)])
     ikmap={};show=[]
@@ -159,10 +186,10 @@ def adapted_motion(m):
     return motion_data(m)
 
 def flush(args):
-    fit.clear_plan();adapted_motion.cache_clear()
+    physics.simulate.cache_clear();fit.clear_plan();adapted_motion.cache_clear()
     _paths.cache_clear();mesh.cache_clear()
     pmxio._open.cache_clear();vmdio._load.cache_clear()
-    original_motion.cache_clear()
+    original_motion.cache_clear();environment.cache_clear()
     return True
 
 def render(args):
@@ -170,15 +197,37 @@ def render(args):
     p=args.get('params') or {}
     base=original(args.get('motion'))
     orig=vmdio.load(args['camera']).camera if args.get('camera') else None
-    canfit=(p.get('kind','camera')=='motion' and args.get('motion')) or (p.get('kind','camera')!='motion' and args.get('camera'))
-    err=''
+    env=surroundings(args) if quality(args)!='skeleton' else {}
+    canfit=args.get('motion' if p.get('kind')=='motion' else 'camera')
+    err=info=''
+    stats=doc=None
+    after=orig
     if canfit:
         try:
             stats,c,m,_=fit.retarget(args,reuse=True)
-            return dict(model=model,before=camdata(orig),after=camdata(c.camera if c else orig),
-                        motion=adapted_motion(m) if stats['kind']!='camera' else base,oldMotion=base,
-                        stats=stats,end=max(stats['end'],int(orig['f0'].max()) if orig is not None and len(orig) else 0))
+            if stats['kind']!='camera':doc=m
+            if c:after=c.camera
         except (ValueError,TypeError) as exc:err=str(exc)
+    # A motion can be inspected without supplying a camera or changing export
+    # modes. Keep the actual export preconditions in fit.retarget unchanged.
+    preview_motion=None
+    if p.get('physics') and args.get('motion') and not err:
+        try:
+            if quality(args)=='skeleton':raise ValueError('骨架模式下停用物理')
+            motion=doc or vmdio.load(args['motion'])
+            steps=p.get('physicsSteps',2)
+            simulated,count,failed=physics.simulate(pmxio.load(check_path(args['target'],'.pmx')),motion,
+                steps,p.get('physicsWarmup',6),p.get('physicsGravity',9.8),p.get('physicsFloor',True))
+            preview_motion=adapted_motion(simulated)
+            info=f'Bullet 2.75 · {steps*30} Hz · {count} 根物理骨骼 · 仅预览'
+            if failed:info+=f' · {failed} 根异常骨骼保留原动作'
+            if stats:stats=dict(stats,log=stats['log']+[info])
+            if failed:err=info
+        except (ValueError,TypeError,struct.error,OverflowError) as exc:err='物理预览已跳过 · '+str(exc)
+    if preview_motion is None:
+        try:preview_motion=adapted_motion(doc) if doc is not None else base
+        except (ValueError,TypeError) as exc:
+            err=str(exc);stats=None;after=orig;preview_motion=base
     end=max([vmdio.load(args[k]).end for k in ['camera','motion'] if args.get(k)] or [0])
-    return dict(model=model,before=camdata(orig),after=camdata(orig),motion=base,oldMotion=base,stats=None,error=err,end=end)
-
+    return dict(**env,model=model,before=camdata(orig),after=camdata(after),motion=preview_motion,
+                oldMotion=base,stats=stats,error=err,physicsInfo=info,end=max(end,stats['end'] if stats else 0))

@@ -49,18 +49,19 @@ class Model:
         self.textures=[];self.tex_slots=[]
         for _ in range(count(100000)):
             a=i;self.textures.append(string());self.tex_slots.append((a,i))
-        self.items=[];self.used=set();self.invalid=[]
+        self.shared_toon=[];self.shading=[];self.items=[];self.used=set();self.invalid=[]
         total=0
         for j in range(count(100000)):
             a=i;name=string();end=i;en=string()
             color=st.unpack('<4f',take(16))
             if not all(np.isfinite(color)):raise ValueError("材质颜色数值异常")
-            skip(28);flag=uint(1);skip(20)
+            light=st.unpack('<7f',take(28));flag=uint(1);edge=st.unpack('<5f',take(20))
+            self.shading.append([x if np.isfinite(x) else 0. for x in light+edge])
             main=idx(t);sphere=idx(t);env=uint(1)
             shared=uint(1)
             if shared>1:raise ValueError("材质 Toon 标志错误")
             toon=-1 if shared else idx(t)
-            if shared:skip(1)
+            self.shared_toon.append(uint(1) if shared else None)
             string()
             indices=count(40_000_000)
             if indices%3:raise ValueError('材质面数无效')
@@ -70,7 +71,7 @@ class Model:
             self.items.append(Mat(a,end,name,en,self.textures[main] if 0<=main<len(self.textures) else '',main,sphere,toon,flag,indices,list(color),env))
             total+=indices
         if total!=self.index_count:raise ValueError("材质面数和网格不一致")
-        self.bones=[];self.iks=[];self.grants=[]
+        self.bones=[];self.iks=[];self.grants=[];self.fixed_axes={}
         for j in range(count(200000)):
             name=string();en=string()
             x,y,z=st.unpack('<3f',take(12))
@@ -80,7 +81,7 @@ class Model:
             if flags&768:
                 source=idx(b);ratio=st.unpack('<f',take(4))[0]
                 self.grants.append([j,source,ratio,flags,layer])
-            if flags&1024:skip(12)
+            if flags&1024:self.fixed_axes[j]=st.unpack('<3f',take(12))
             if flags&2048:skip(24)
             if flags&8192:skip(4)
             if flags&32:
@@ -103,10 +104,12 @@ class Model:
             for _ in range(count(300000)):
                 string();string();skip(1)
                 for _ in range(count()):skip(o if uint(1) else b)
-            self.rigid=count(200000)
+            self.rigid=count(200000);self.physics_offset=i
             for _ in range(self.rigid):
                 string();string();skip(b+61)
             self.joint=count(200000)
+            for _ in range(self.joint):
+                string();string();skip(1+2*h+96)
         self.sha=digest(data)
 
     def rewrite(self,names=None,textures=None):
@@ -157,6 +160,17 @@ class Model:
         return dict(name=self.name,en=self.en,version=self.version,vertices=self.nv,faces=self.index_count//3,
                     materials=len(self.items),textures=len(self.textures),bones=len(self.bones),morphs=len(self.morphs),
                     rigid=self.rigid,joints=self.joint,head=head,ik=len(self.iks),sha=self.sha)
+
+    def edge_scale(self):
+        # PMX appends each outline scale to the variable-length vertex record.
+        offset=np.frombuffer(self.vertex_offsets,'<u4')
+        if not len(offset):return b''
+        starts=np.empty_like(offset)
+        starts[:-1]=offset[1:]-4
+        starts[-1]=self.face_at-8
+        raw=np.frombuffer(self.data,'u1')
+        factor=raw[starts[:,None]+np.arange(4,dtype=np.uint32)].view('<f4').ravel()
+        return np.clip(np.nan_to_num(factor,nan=0.),0.,8.).tobytes()
 
     def mesh(self):
         n=self.nv
